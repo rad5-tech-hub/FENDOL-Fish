@@ -15,6 +15,8 @@ import usePublicProducts from "@/src/hooks/usePublicProducts";
 import { useCart } from "@/src/contexts/CartContext";
 import { useToast } from "@/src/contexts/ToastContext";
 
+import packData from "@/src/data/packs.json";
+
 export default function ProductDetail() {
   const { id } = useParams();
   const navigate = useRouter();
@@ -23,35 +25,50 @@ export default function ProductDetail() {
   const { notify } = useToast();
   const product = products.find((p) => p.id === id);
 
-  // EXACT SIZE OPTIONS FROM YOUR IMAGE
-  const SIZE_OPTIONS = [
-    "Small Only",
-    "Medium Only",
-    "Large Only",
-    "Extra Large Only",
-  ];
+  // Find detailed data from packs.json based on the product name
+  const packDetails = packData.packs.find(p => p.name === product?.name);
+  const comboDetails = packData.combos.find(c => c.name === product?.name);
 
-  // PRICE MAP FOR EACH SIZE
-  const SIZE_PRICE_MAP = {
-    "Small Only": 2500,
-    "Medium Only": 3800,
-    "Large Only": 5500,
-    "Extra Large Only": 7200,
-  };
+  // For a Pack, options are the available sizes (where quantity > 0)
+  const sizeOptions = packDetails 
+    ? packDetails.items.filter(item => item.quantity > 0) 
+    : [];
 
-  const [selectedSize, setSelectedSize] = useState(SIZE_OPTIONS[0]);
+  // For a Combo, options are the available packs within the combo
+  const comboOptions = comboDetails ? comboDetails.packs : [];
+
+  const [selectedVariant, setSelectedVariant] = useState<string>('');
   const [quantity, setQuantity] = useState(1);
   const [currentPrice, setCurrentPrice] = useState(0);
   const [addedToCart, setAddedToCart] = useState(false);
 
-  // Update price whenever size or quantity changes
+  // Initialize default variant
+  useEffect(() => {
+    if (sizeOptions.length > 0 && !selectedVariant) {
+      setSelectedVariant(sizeOptions[0].size);
+    } else if (comboOptions.length > 0 && !selectedVariant) {
+      setSelectedVariant(comboOptions[0].name);
+    }
+  }, [sizeOptions, comboOptions, selectedVariant]);
+
+  // Update price whenever variant or quantity changes
   useEffect(() => {
     if (!product) return;
+    let basePrice = product.price;
 
-    // Get price from SIZE_PRICE_MAP or fallback to product.price
-    const basePrice = SIZE_PRICE_MAP[selectedSize] || product.price || 0;
+    if (packDetails) {
+      // Pack prices are the same across all sizes
+      basePrice = packDetails.price;
+    } else if (comboDetails) {
+      // Combo prices depend on the selected sub-pack
+      const selectedComboPack = comboDetails.packs.find(p => p.name === selectedVariant);
+      if (selectedComboPack) {
+        basePrice = selectedComboPack.price;
+      }
+    }
+
     setCurrentPrice(basePrice * quantity);
-  }, [selectedSize, quantity, product]);
+  }, [product, packDetails, comboDetails, selectedVariant, quantity]);
 
   // Hook to handle redirecting when not found, declared unconditionally
   useEffect(() => {
@@ -60,25 +77,40 @@ export default function ProductDetail() {
     }
   }, [product, loading, error, navigate]);
 
+  const getFinalProductForCart = () => {
+    if (!product) return null;
+    let finalPrice = product.price;
+    if (packDetails) finalPrice = packDetails.price;
+    if (comboDetails) {
+      const selectedComboPack = comboDetails.packs.find(p => p.name === selectedVariant);
+      if (selectedComboPack) finalPrice = selectedComboPack.price;
+    }
+    return { ...product, price: finalPrice };
+  };
+
   const handleAddToCart = () => {
-    if (!product) return;
-    addToCart(product, selectedSize, quantity);
+    const cartProduct = getFinalProductForCart();
+    if (!cartProduct) return;
+    
+    addToCart(cartProduct, selectedVariant, quantity);
     setAddedToCart(true);
     notify(
-      `${quantity} x ${product.name} (${selectedSize}) added to cart`,
+      `${quantity} x ${cartProduct.name} (${selectedVariant}) added to cart`,
       "success",
     );
     setTimeout(() => setAddedToCart(false), 2000);
   };
 
   const handlePurchase = () => {
-    if (!product) return;
-    addToCart(product, selectedSize, quantity);
+    const cartProduct = getFinalProductForCart();
+    if (!cartProduct) return;
+    
+    addToCart(cartProduct, selectedVariant, quantity);
     navigate.push("/checkout"); // Redirect to checkout page
   };
 
 
-  const handleQuantityChange = (delta) => {
+  const handleQuantityChange = (delta: number) => {
     if (quantity + delta < 1) return;
     setQuantity((prev) => prev + delta);
   };
@@ -141,24 +173,59 @@ export default function ProductDetail() {
               </p>
             </div>
 
-            {/* Action Controls Row (Size + Quantity) */}
+            {/* Action Controls Row (Variant + Quantity) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {/* Size Selection Dropdown */}
+              {/* Variant Selection Dropdown */}
               <div className="flex flex-col gap-1">
-                <label className="text-sm text-on-surface-variant mb-1 font-medium">
-                  Choose Size
-                </label>
-                <select
-                  value={selectedSize}
-                  onChange={(e) => setSelectedSize(e.target.value)}
-                  className="w-full p-3 border border-outline/20 rounded-lg bg-surface font-medium text-on-surface focus:ring-2 focus:ring-primary outline-none cursor-pointer"
-                >
-                  {SIZE_OPTIONS.map((size) => (
-                    <option key={size} value={size}>
-                      {size}
-                    </option>
-                  ))}
-                </select>
+                {packDetails && (
+                  <>
+                    <label className="text-sm text-on-surface-variant mb-1 font-medium">
+                      Choose Size
+                    </label>
+                    <select
+                      value={selectedVariant}
+                      onChange={(e) => setSelectedVariant(e.target.value)}
+                      className="w-full p-3 border border-outline/20 rounded-lg bg-surface font-medium text-on-surface focus:ring-2 focus:ring-primary outline-none cursor-pointer"
+                    >
+                      {sizeOptions.map((item) => (
+                        <option key={item.size} value={item.size}>
+                          {item.size} Only (Contains {item.quantity} fishes)
+                        </option>
+                      ))}
+                    </select>
+                  </>
+                )}
+
+                {comboDetails && (
+                  <>
+                    <label className="text-sm text-on-surface-variant mb-1 font-medium">
+                      Choose Pack Size
+                    </label>
+                    <select
+                      value={selectedVariant}
+                      onChange={(e) => setSelectedVariant(e.target.value)}
+                      className="w-full p-3 border border-outline/20 rounded-lg bg-surface font-medium text-on-surface focus:ring-2 focus:ring-primary outline-none cursor-pointer"
+                    >
+                      {comboOptions.map((pack) => (
+                        <option key={pack.name} value={pack.name}>
+                          {pack.name} - ₦{pack.price.toLocaleString()}
+                        </option>
+                      ))}
+                    </select>
+                    
+                    {/* Show combo contents dynamically */}
+                    <div className="text-xs text-on-surface-variant mt-2 bg-surface-container-low p-3 rounded-lg border border-outline/10">
+                      <p className="font-semibold mb-1 text-primary">Pack Contents:</p>
+                      <ul className="list-disc list-inside">
+                        {comboOptions.find(p => p.name === selectedVariant)?.items.map((item, idx) => (
+                          item.quantity > 0 && (
+                            <li key={idx}>{item.quantity} x {item.size}</li>
+                          )
+                        ))}
+                      </ul>
+                    </div>
+                  </>
+                )}
               </div>
 
               {/* Quantity Stepper */}
@@ -191,11 +258,9 @@ export default function ProductDetail() {
               <span className="text-4xl text-primary font-black">
                 ₦{currentPrice.toLocaleString()}
               </span>
-              {SIZE_PRICE_MAP[selectedSize] && (
-                <span className="ml-3 text-sm text-on-surface-variant opacity-60">
-                  (₦{SIZE_PRICE_MAP[selectedSize].toLocaleString()} per unit)
-                </span>
-              )}
+              <span className="ml-3 text-sm text-on-surface-variant opacity-60">
+                (Base Price)
+              </span>
             </div>
 
             {/* Action Buttons */}
@@ -218,7 +283,6 @@ export default function ProductDetail() {
                   </>
                 )}
               </button>
-
               <button
                 onClick={handlePurchase}
                 className="w-full py-4 font-bold text-sm tracking-widest shadow-lg transition-all active:scale-[0.98] cursor-pointer uppercase rounded-xl flex items-center justify-center bg-secondary text-on-secondary hover:bg-secondary/90"
