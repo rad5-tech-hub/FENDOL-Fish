@@ -122,7 +122,17 @@ function SignupContent() {
     const result = await verifyOtp(otpEmail!, code);
     if (result.success) {
       notify('Account verified successfully', 'success');
-      navigate.replace('/market');
+      const redirectPath = searchParams.get('redirect');
+      if (redirectPath === '/checkout') {
+        localStorage.setItem('checkout_prefill', JSON.stringify({
+          firstName: form.fullName.trim().split(' ')[0] || '',
+          lastName: form.fullName.trim().split(' ').slice(1).join(' ') || '',
+          email: form.email.trim().toLowerCase(),
+          phone: `${countryCode}${form.phone.trim().replace(/^0/, '')}`,
+          address: form.address.trim(),
+        }));
+      }
+      navigate.replace(redirectPath || '/market');
     } else {
       const msg = result.error || 'Verification failed.';
       setOtpError(msg);

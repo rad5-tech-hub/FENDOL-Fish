@@ -12,7 +12,7 @@ import { useAuth } from '@/src/contexts/AuthContext';
 import { initializePayment } from '@/src/api/payment';
 
 export default function Checkout() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, customer } = useAuth();
   const { items: cartItems, updateQuantity, removeFromCart, itemCount, clearCart } = useCart();
   const { notify } = useToast();
   const router = useRouter();
@@ -25,24 +25,43 @@ export default function Checkout() {
     email: ''
   });
 
+  useEffect(() => {
+    let prefill = null;
+    try {
+      const stored = localStorage.getItem('checkout_prefill');
+      if (stored) {
+        prefill = JSON.parse(stored);
+        localStorage.removeItem('checkout_prefill');
+      }
+    } catch (e) {}
+
+    if (prefill) {
+      setFormData(prev => ({
+        ...prev,
+        firstName: prefill.firstName || prev.firstName,
+        lastName: prefill.lastName || prev.lastName,
+        address: prefill.address || prev.address,
+        phone: prefill.phone || prev.phone,
+        email: prefill.email || prev.email,
+      }));
+    } else if (customer) {
+      setFormData(prev => ({
+        ...prev,
+        firstName: customer.fullName ? customer.fullName.split(' ')[0] : prev.firstName,
+        lastName: customer.fullName ? customer.fullName.split(' ').slice(1).join(' ') : prev.lastName,
+        email: customer.email || prev.email,
+      }));
+    }
+  }, [customer]);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      router.push('/signup?redirect=/checkout');
+    }
+  }, [isAuthenticated, router]);
+
   if (!isAuthenticated) {
-    return (
-      <main className="pt-28 bg-surface-container/50 min-h-screen transition-colors">
-        <div className="max-w-[1440px] mx-auto px-6 md:px-16 py-24 text-center">
-          <ShieldCheck size={48} className="mx-auto text-on-surface-variant/30 mb-6" />
-          <h1 className="text-2xl font-black text-primary uppercase mb-4">Authentication Required</h1>
-          <p className="text-on-surface-variant mb-8">Please log in or create an account to proceed to checkout.</p>
-          <div className="flex items-center justify-center gap-4">
-            <Link href="/login?redirect=/checkout" className="inline-flex items-center gap-2 bg-secondary text-on-secondary px-8 py-4 text-xs font-black uppercase tracking-widest rounded-sm shadow-md hover:opacity-90">
-              Sign In
-            </Link>
-            <Link href="/signup?redirect=/checkout" className="inline-flex items-center gap-2 bg-surface border-2 border-secondary text-secondary px-8 py-4 text-xs font-black uppercase tracking-widest rounded-sm shadow-md hover:bg-secondary/5">
-              Create Account
-            </Link>
-          </div>
-        </div>
-      </main>
-    );
+    return null;
   }
 
   const [showPaystack, setShowPaystack] = useState(false);
