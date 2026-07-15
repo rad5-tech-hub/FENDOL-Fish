@@ -9,6 +9,6 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   };
 }
 
-export default function ProductDetailPage(props: { params: any, searchParams?: any }) {
-  return <ProductDetailContent {...props} />;
+export default function ProductDetailPage() {
+  return <ProductDetailContent />;
 }

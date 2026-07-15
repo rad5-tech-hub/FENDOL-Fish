@@ -50,6 +50,8 @@ export default function Checkout() {
         firstName: customer.fullName ? customer.fullName.split(' ')[0] : prev.firstName,
         lastName: customer.fullName ? customer.fullName.split(' ').slice(1).join(' ') : prev.lastName,
         email: customer.email || prev.email,
+        phone: customer.phone || prev.phone,
+        address: customer.address || prev.address,
       }));
     }
   }, [customer]);

@@ -436,7 +436,7 @@ function SignupContent() {
               <div className="mt-8 text-center">
                 <p className="text-xs text-on-surface-variant">
                   Already have an account?{' '}
-                  <Link href="/login" className="text-secondary font-bold hover:underline">Sign In</Link>
+                  <Link href={`/login${searchParams.get('redirect') ? `?redirect=${searchParams.get('redirect')}` : ''}`} className="text-secondary font-bold hover:underline">Sign In</Link>
                 </p>
               </div>
             </div>

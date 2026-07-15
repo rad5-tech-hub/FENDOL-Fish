@@ -270,7 +270,7 @@ export default function ProductDetail() {
                 className={`w-full py-4 font-bold text-sm tracking-widest shadow-lg transition-all active:scale-[0.98] cursor-pointer uppercase rounded-xl flex items-center justify-center gap-2 border border-outline/20 ${
                   addedToCart
                     ? "bg-green-600 text-white border-green-600"
-                    : "bg-white text-secondary hover:bg-surface-container"
+                    : "bg-white dark:bg-surface-container text-secondary hover:bg-surface-container dark:hover:bg-surface-container-high"
                 }`}
               >
                 {addedToCart ? (

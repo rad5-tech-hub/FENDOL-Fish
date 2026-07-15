@@ -111,7 +111,7 @@ export default function Login() {
               <div className="mt-8 text-center">
                 <p className="text-xs text-on-surface-variant">
                   Don't have an account?{' '}
-                  <Link href="/signup" className="text-secondary font-bold hover:underline">Create One</Link>
+                  <Link href={`/signup${searchParams.get('redirect') ? `?redirect=${searchParams.get('redirect')}` : ''}`} className="text-secondary font-bold hover:underline">Create One</Link>
                 </p>
               </div>
             </div>

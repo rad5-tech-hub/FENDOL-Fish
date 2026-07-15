@@ -54,6 +54,8 @@ export interface Customer {
   emailVerified: boolean;
   accessToken: string;
   expiresIn: string;
+  phone?: string;
+  address?: string;
 }
 
 export interface ApiResponse<T> {
@@ -93,6 +95,8 @@ export interface AuthData {
   emailVerified: boolean;
   accessToken: string;
   expiresIn: string;
+  phone?: string;
+  address?: string;
 }
 
 export interface AuthState {

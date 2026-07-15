@@ -126,6 +126,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           emailVerified: response.data.emailVerified,
           accessToken: response.data.accessToken,
           expiresIn: response.data.expiresIn,
+          phone: response.data.phone,
+          address: response.data.address,
         });
         setIsOtpSent(false);
         setOtpEmail(null);
@@ -152,6 +154,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           emailVerified: response.data.emailVerified,
           accessToken: response.data.accessToken,
           expiresIn: response.data.expiresIn,
+          phone: response.data.phone,
+          address: response.data.address,
         });
       }
       return { success: true };
