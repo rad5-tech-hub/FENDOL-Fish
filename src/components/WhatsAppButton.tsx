@@ -1,16 +1,14 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { MessageCircle, X, Gift } from 'lucide-react';
+import React, { useState, useEffect } from "react";
+import { MessageCircle, X } from "lucide-react";
 
-const PHONE = '2348052641000';
-const DEFAULT_MSG = "Hello FENDOL, I'd like to place an order.";
+const PHONE = "2348052641000";
+const DEFAULT_MSG = "Hello Fendol Fish, I would like to place an order.";
 
 export default function WhatsAppButton() {
   const [open, setOpen] = useState(false);
   const [show, setShow] = useState(false);
-  const navigate = useRouter();
 
   useEffect(() => {
     const t = setTimeout(() => setShow(true), 1200);
@@ -24,40 +22,43 @@ export default function WhatsAppButton() {
   return (
     <div className="fixed bottom-6 right-6 z-40 flex flex-col items-end gap-3">
       {open && (
-        <div className="bg-surface border border-primary/10 rounded-2xl shadow-2xl p-5 w-72 animate-fade-in">
+        <div className="bg-surface border border-outline-variant rounded-2xl shadow-xl p-6 w-80">
           <div className="flex justify-between items-start mb-3">
-            <div>
-              <span className="font-mono text-[10px] text-[#25D366] uppercase tracking-widest font-black">Online Now</span>
-              <h4 className="text-base font-black text-primary uppercase tracking-tight mt-1">Chat With Us</h4>
-            </div>
-            <button onClick={() => setOpen(false)} className="p-1 hover:bg-surface-container rounded-full" aria-label="Close">
+            <h4 className="font-display type-body font-semibold text-primary">
+              Order via WhatsApp
+            </h4>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="p-1.5 hover:bg-surface-container rounded-full transition-colors duration-200"
+              aria-label="Close chat panel"
+            >
               <X size={16} className="text-on-surface-variant" />
             </button>
           </div>
-          <p className="text-xs text-on-surface-variant font-medium leading-relaxed mb-4">Get quick answers on orders, bulk pricing, or delivery. We typically reply in minutes.</p>
+          <p className="type-sm text-on-surface-variant mb-5">
+            Ask about today&apos;s fresh batch, bulk carton pricing, or
+            interstate delivery times.
+          </p>
           <a
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-center gap-2 w-full py-3 bg-[#25D366] text-white text-xs font-black uppercase tracking-widest hover:opacity-90 transition-all rounded-sm"
+            className="flex items-center justify-center gap-2 w-full py-3 bg-[#15803D] text-white type-sm font-semibold rounded-full hover:opacity-90 transition-opacity duration-200"
           >
-            <MessageCircle size={16} /> Start Chat
+            <MessageCircle size={16} /> Start WhatsApp chat
           </a>
         </div>
       )}
+
       <button
-        onClick={() => { navigate.push('/referral'); }}
-        aria-label="Refer & Earn"
-        className="w-14 h-14 bg-secondary text-on-secondary rounded-full shadow-2xl hover:scale-110 transition-transform flex items-center justify-center mb-2"
-      >
-        <Gift size={22} />
-      </button>
-      <button
+        type="button"
         onClick={() => setOpen(!open)}
-        aria-label="Open WhatsApp chat"
-        className="w-14 h-14 bg-[#25D366] text-white rounded-full shadow-2xl hover:scale-110 transition-transform flex items-center justify-center"
+        aria-label="Open WhatsApp dispatch chat"
+        className="h-12 px-5 bg-[#0B2220] dark:bg-surface-container-high text-white rounded-full shadow-lg border border-white/15 hover:bg-secondary transition-colors duration-200 flex items-center gap-2.5 type-sm font-semibold"
       >
-        <MessageCircle size={26} />
+        <MessageCircle size={18} />
+        <span className="hidden sm:inline">WhatsApp</span>
       </button>
     </div>
   );

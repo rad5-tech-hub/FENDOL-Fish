@@ -1,27 +1,35 @@
 "use client";
 
-import React, { useState } from 'react';
-import { motion } from 'motion/react';
-import { Briefcase, Users, Heart, Zap, MapPin, Clock, Upload, Check } from 'lucide-react';
+import React, { useState } from "react";
+import { Upload, Check, ArrowRight } from "lucide-react";
 
 const POSITIONS = [
-  { title: 'Production Supervisor', location: 'Aba, Abia', type: 'Full-time', dept: 'Operations' },
-  { title: 'Logistics Coordinator', location: 'Lagos', type: 'Full-time', dept: 'Distribution' },
-  { title: 'Sales & Distributor Manager', location: 'Remote / Nigeria', type: 'Full-time', dept: 'Commercial' },
-  { title: 'Quality Control Officer', location: 'Aba, Abia', type: 'Full-time', dept: 'Operations' },
-  { title: 'Digital Marketing Associate', location: 'Lagos', type: 'Full-time', dept: 'Marketing' },
-  { title: 'Operations Intern', location: 'Aba, Abia', type: 'Internship', dept: 'Operations' },
+  { title: "Production supervisor", location: "Aba, Abia", type: "Full-time", dept: "Operations" },
+  { title: "Logistics coordinator", location: "Lagos", type: "Full-time", dept: "Distribution" },
+  { title: "Sales and distributor manager", location: "Remote / Nigeria", type: "Full-time", dept: "Commercial" },
+  { title: "Quality control officer", location: "Aba, Abia", type: "Full-time", dept: "Operations" },
+  { title: "Digital marketing associate", location: "Lagos", type: "Full-time", dept: "Marketing" },
+  { title: "Operations intern", location: "Aba, Abia", type: "Internship", dept: "Operations" },
 ];
 
 const VALUES = [
-  { icon: Heart, title: 'People First', desc: 'We invest in our team. Real training, fair pay, and room to grow.' },
-  { icon: Zap, title: 'Bias for Action', desc: 'We move fast. Less talk, more shipping.' },
-  { icon: Users, title: 'One Team', desc: 'From the farm to the dispatch desk — everybody owns the outcome.' },
+  {
+    title: "People first",
+    desc: "We invest in practical training, fair pay, and clear progression from the pond floor to management.",
+  },
+  {
+    title: "Bias for action",
+    desc: "Fresh food moves on real schedules. We keep teams small, accountable, and focused on shipping clean work.",
+  },
+  {
+    title: "One chain, one team",
+    desc: "From aquaculture technicians to interstate dispatch coordinators, everyone owns the pack the customer opens.",
+  },
 ];
 
 export default function Careers() {
   const [submitted, setSubmitted] = useState(false);
-  const [selectedRole, setSelectedRole] = useState('');
+  const [selectedRole, setSelectedRole] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -29,68 +37,88 @@ export default function Careers() {
   };
 
   return (
-    <main className="overflow-hidden">
-      {/* Hero */}
-      <section className="relative h-[60vh] min-h-[480px] flex items-center overflow-hidden">
+    <main>
+      {/* Full-bleed Hero (y = 0 behind transparent header) */}
+      <section className="relative w-full min-h-[70dvh] flex items-end overflow-hidden bg-[#071413]">
         <div className="absolute inset-0 z-0">
           <img
-            src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?q=80&w=2000&auto=format&fit=crop"
-            alt="Join Fendol"
-            className="w-full h-full object-cover"
+            src="/assets/process/Smiling%20man%20with%20Fendol%20Fish%20packaging.png"
+            alt="Fendol Fish team member holding sealed packaging"
+            className="w-full h-full object-cover object-top"
           />
-          <div className="absolute inset-0 bg-black/70"></div>
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(7,20,19,0.5) 0%, rgba(7,20,19,0.3) 40%, rgba(7,20,19,0.88) 100%)",
+            }}
+          />
         </div>
-        <div className="relative z-10 px-6 md:px-16 max-w-[1440px] mx-auto w-full">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} className="max-w-3xl">
-            <span className="font-mono text-xs text-secondary mb-4 block uppercase tracking-widest font-bold">CAREERS AT FENDOL</span>
-            <h1 className="text-4xl md:text-6xl text-white font-display font-black uppercase tracking-tighter leading-[0.9] mb-6">Build the Future <br/>of Nigerian Fish.</h1>
-            <p className="text-lg md:text-xl text-white/80 font-medium max-w-xl">We're hiring builders, operators, and creatives who want to change how Africa eats.</p>
-          </motion.div>
+        <div className="relative z-10 w-full max-w-[1400px] mx-auto px-6 md:px-12 pt-36 pb-16">
+          <div className="max-w-3xl">
+            <h1 className="type-hero text-white mb-6">
+              Build cleaner food supply across Nigeria.
+            </h1>
+            <p className="type-body text-white/85 max-w-xl mb-8">
+              We are hiring operations leads, quality inspectors, and commercial
+              builders in Aba and Lagos.
+            </p>
+            <a
+              href="#open-roles"
+              className="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-secondary text-on-secondary type-body font-semibold hover:opacity-92 transition-opacity duration-200"
+            >
+              View open roles
+              <ArrowRight size={18} />
+            </a>
+          </div>
         </div>
       </section>
 
-      {/* Culture */}
-      <section className="py-24 px-6 md:px-16 max-w-[1440px] mx-auto">
-        <div className="mb-16 max-w-3xl">
-          <span className="font-mono text-xs text-secondary block mb-2 uppercase tracking-widest font-black">OUR CULTURE</span>
-          <h2 className="text-4xl md:text-5xl text-primary uppercase font-black tracking-tighter leading-none mb-6">Why Work With Us</h2>
-          <p className="text-lg text-on-surface-variant font-medium leading-relaxed">FENDOL is a fast-growing fish processing and distribution company on a mission to feed Africa with quality, hygienically processed fish. We believe great teams build great companies.</p>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      {/* Values */}
+      <section className="max-w-[1400px] mx-auto px-6 md:px-12 py-24">
+        <h2 className="type-heading text-primary mb-12">How we work</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
           {VALUES.map((v) => (
-            <div key={v.title} className="p-10 bg-surface-container/30 border border-primary/5 rounded-2xl">
-              <v.icon size={28} className="text-secondary mb-6" />
-              <h3 className="text-xl font-black text-primary uppercase tracking-tight mb-3">{v.title}</h3>
-              <p className="text-sm text-on-surface-variant font-medium leading-relaxed">{v.desc}</p>
+            <div
+              key={v.title}
+              className="pt-6 border-t border-outline-variant space-y-3"
+            >
+              <h3 className="font-display type-body font-semibold text-primary">
+                {v.title}
+              </h3>
+              <p className="type-body text-on-surface-variant">{v.desc}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Open Positions */}
-      <section className="py-24 px-6 md:px-16 bg-surface-container/20">
-        <div className="max-w-[1440px] mx-auto">
-          <div className="mb-16">
-            <span className="font-mono text-xs text-secondary block mb-2 uppercase tracking-widest font-black">WE'RE HIRING</span>
-            <h2 className="text-4xl md:text-5xl text-primary uppercase font-black tracking-tighter leading-none">Open Positions</h2>
-          </div>
-          <div className="space-y-3">
+      {/* Open Roles */}
+      <section id="open-roles" className="w-full bg-surface-container py-24 scroll-mt-20">
+        <div className="max-w-[1400px] mx-auto px-6 md:px-12">
+          <h2 className="type-heading text-primary mb-12">Open positions</h2>
+          <div className="border-t border-outline-variant">
             {POSITIONS.map((p) => (
-              <div key={p.title} className="group flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 md:p-8 bg-surface border border-primary/5 rounded-xl hover:border-secondary/40 hover:shadow-lg transition-all">
-                <div className="flex-1">
-                  <span className="font-mono text-[10px] text-secondary uppercase tracking-widest font-black">{p.dept}</span>
-                  <h3 className="text-xl font-black text-primary uppercase tracking-tight mt-1">{p.title}</h3>
-                  <div className="flex flex-wrap gap-4 mt-3 text-xs font-bold text-on-surface-variant uppercase tracking-widest">
-                    <span className="flex items-center gap-1.5"><MapPin size={12} /> {p.location}</span>
-                    <span className="flex items-center gap-1.5"><Clock size={12} /> {p.type}</span>
-                  </div>
+              <div
+                key={p.title}
+                className="py-6 border-b border-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              >
+                <div>
+                  <h3 className="font-display type-body font-semibold text-primary">
+                    {p.title}
+                  </h3>
+                  <p className="type-sm text-on-surface-variant mt-1">
+                    {p.dept} · {p.location} · {p.type}
+                  </p>
                 </div>
                 <button
+                  type="button"
                   onClick={() => {
                     setSelectedRole(p.title);
-                    document.getElementById('apply-cv')?.scrollIntoView({ behavior: 'smooth' });
+                    document
+                      .getElementById("apply-cv")
+                      ?.scrollIntoView({ behavior: "smooth" });
                   }}
-                  className="px-6 py-3 bg-primary text-on-primary text-xs font-black uppercase tracking-widest hover:bg-secondary transition-all rounded-sm whitespace-nowrap"
+                  className="self-start sm:self-center px-6 py-2.5 rounded-full bg-primary text-on-primary type-sm font-semibold hover:bg-secondary hover:text-on-secondary transition-colors duration-200 cursor-pointer"
                 >
                   Apply
                 </button>
@@ -100,81 +128,136 @@ export default function Careers() {
         </div>
       </section>
 
-      {/* Internships */}
-      <section className="py-24 px-6 md:px-16 max-w-[1440px] mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-          <div>
-            <span className="font-mono text-xs text-secondary block mb-2 uppercase tracking-widest font-black">EARLY CAREERS</span>
-            <h2 className="text-4xl md:text-5xl text-primary uppercase font-black tracking-tighter leading-none mb-6">Internships</h2>
-            <p className="text-lg text-on-surface-variant font-medium leading-relaxed mb-6">Just finished NYSC or still in school? Our internship program rotates you through operations, logistics, and commercial — with a real mentor and a real paycheck.</p>
-            <ul className="space-y-3">
-              {['3-6 month rotations', 'Hands-on mentorship', 'Stipend + transport', 'Full-time conversion track'].map((b) => (
-                <li key={b} className="flex items-center gap-3 text-sm font-medium text-on-surface-variant">
-                  <Check size={16} className="text-secondary shrink-0" /> {b}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="aspect-square rounded-2xl overflow-hidden">
-            <img src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?q=80&w=1200&auto=format&fit=crop" alt="Team at work" className="w-full h-full object-cover" />
-          </div>
-        </div>
-      </section>
-
-      {/* Upload CV */}
-      <section id="apply-cv" className="py-24 px-6 md:px-16 max-w-3xl mx-auto">
-        <div className="mb-12 text-center">
-          <Briefcase size={32} className="text-secondary mx-auto mb-4" />
-          <span className="font-mono text-xs text-secondary block mb-2 uppercase tracking-widest font-black">APPLY</span>
-          <h2 className="text-4xl md:text-5xl text-primary uppercase font-black tracking-tighter leading-none">Upload Your CV</h2>
-          <p className="text-on-surface-variant font-medium mt-4">Don't see a role that fits? Send us your CV anyway — we keep a talent pool.</p>
+      {/* Application Form */}
+      <section
+        id="apply-cv"
+        className="max-w-3xl mx-auto px-6 md:px-12 py-24 scroll-mt-24"
+      >
+        <div className="mb-10 space-y-3">
+          <h2 className="type-heading text-primary">Send your application</h2>
+          <p className="type-body text-on-surface-variant">
+            Even if your exact role is not listed above, share your CV and tell
+            us how you can strengthen our team.
+          </p>
         </div>
 
         {submitted ? (
-          <div className="p-12 bg-secondary/10 border-2 border-secondary rounded-2xl text-center">
-            <Check size={48} className="text-secondary mx-auto mb-4" />
-            <h3 className="text-2xl font-black text-primary uppercase tracking-tight mb-3">Application Received</h3>
-            <p className="text-on-surface-variant font-medium">Our talent team will be in touch if there's a fit.</p>
+          <div className="p-10 rounded-2xl bg-surface-container border border-outline-variant space-y-3">
+            <div className="w-10 h-10 rounded-full bg-secondary text-on-secondary flex items-center justify-center">
+              <Check size={20} />
+            </div>
+            <h3 className="font-display type-body font-semibold text-primary">
+              Application received
+            </h3>
+            <p className="type-body text-on-surface-variant">
+              Our hiring team will review your CV and follow up if there is a
+              strong match.
+            </p>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6 p-8 md:p-10 bg-surface-container/30 border border-primary/5 rounded-2xl">
-            <CField label="Full Name" name="name" required />
-            <CField label="Email" name="email" type="email" required />
-            <CField label="Phone" name="phone" required />
+          <form
+            onSubmit={handleSubmit}
+            className="grid grid-cols-1 md:grid-cols-2 gap-6"
+          >
             <div>
-              <label className="text-[10px] font-black uppercase tracking-widest text-primary block mb-2">Role of Interest</label>
-              <select value={selectedRole} onChange={(e) => setSelectedRole(e.target.value)} className="w-full p-4 bg-surface border border-primary/10 rounded-sm text-sm font-medium focus:border-secondary outline-none">
-                <option value="">General Application</option>
-                {POSITIONS.map((p) => <option key={p.title}>{p.title}</option>)}
+              <label
+                htmlFor="cv-name"
+                className="block type-sm font-medium text-primary mb-2"
+              >
+                Full name <span className="text-secondary">*</span>
+              </label>
+              <input
+                id="cv-name"
+                type="text"
+                required
+                className="w-full px-4 py-3.5 rounded-xl bg-surface border border-outline-variant text-primary type-body outline-none focus:border-secondary transition-colors duration-200"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="cv-email"
+                className="block type-sm font-medium text-primary mb-2"
+              >
+                Email address <span className="text-secondary">*</span>
+              </label>
+              <input
+                id="cv-email"
+                type="email"
+                required
+                className="w-full px-4 py-3.5 rounded-xl bg-surface border border-outline-variant text-primary type-body outline-none focus:border-secondary transition-colors duration-200"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="cv-phone"
+                className="block type-sm font-medium text-primary mb-2"
+              >
+                Phone number <span className="text-secondary">*</span>
+              </label>
+              <input
+                id="cv-phone"
+                type="tel"
+                required
+                className="w-full px-4 py-3.5 rounded-xl bg-surface border border-outline-variant text-primary type-body outline-none focus:border-secondary transition-colors duration-200"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="cv-role"
+                className="block type-sm font-medium text-primary mb-2"
+              >
+                Role of interest
+              </label>
+              <select
+                id="cv-role"
+                value={selectedRole}
+                onChange={(e) => setSelectedRole(e.target.value)}
+                className="w-full px-4 py-3.5 rounded-xl bg-surface border border-outline-variant text-primary type-body outline-none focus:border-secondary transition-colors duration-200"
+              >
+                <option value="">General application</option>
+                {POSITIONS.map((p) => (
+                  <option key={p.title} value={p.title}>
+                    {p.title}
+                  </option>
+                ))}
               </select>
             </div>
             <div className="md:col-span-2">
-              <label className="text-[10px] font-black uppercase tracking-widest text-primary block mb-2">Cover Note</label>
-              <textarea rows={4} className="w-full p-4 bg-surface border border-primary/10 rounded-sm text-sm font-medium focus:border-secondary outline-none transition-colors" />
+              <label
+                htmlFor="cv-note"
+                className="block type-sm font-medium text-primary mb-2"
+              >
+                Short note
+              </label>
+              <textarea
+                id="cv-note"
+                rows={4}
+                className="w-full px-4 py-3.5 rounded-xl bg-surface border border-outline-variant text-primary type-body outline-none focus:border-secondary transition-colors duration-200 resize-none"
+              />
             </div>
             <div className="md:col-span-2">
-              <label className="text-[10px] font-black uppercase tracking-widest text-primary block mb-2">CV / Resume</label>
-              <label className="flex items-center justify-center gap-3 p-8 border-2 border-dashed border-primary/20 rounded-sm hover:border-secondary transition-colors cursor-pointer bg-surface">
-                <Upload size={20} className="text-secondary" />
-                <span className="text-sm font-bold text-on-surface-variant uppercase tracking-widest">Upload PDF or DOCX</span>
+              <span className="block type-sm font-medium text-primary mb-2">
+                CV or resume
+              </span>
+              <label className="flex items-center justify-center gap-3 p-6 border border-dashed border-outline rounded-xl hover:border-secondary transition-colors duration-200 cursor-pointer bg-surface">
+                <Upload size={18} className="text-secondary" />
+                <span className="type-sm font-medium text-on-surface-variant">
+                  Upload PDF or DOCX
+                </span>
                 <input type="file" accept=".pdf,.doc,.docx" className="hidden" />
               </label>
             </div>
-            <button type="submit" className="md:col-span-2 mt-4 w-full py-5 bg-primary text-on-primary text-xs font-black uppercase tracking-widest hover:bg-secondary transition-all rounded-sm shadow-lg">
-              Submit Application
-            </button>
+            <div className="md:col-span-2 pt-2">
+              <button
+                type="submit"
+                className="px-8 py-4 rounded-full bg-secondary text-on-secondary type-body font-semibold hover:opacity-92 transition-opacity duration-200 cursor-pointer"
+              >
+                Submit application
+              </button>
+            </div>
           </form>
         )}
       </section>
     </main>
-  );
-}
-
-function CField({ label, name, type = 'text', required = false }: any) {
-  return (
-    <div>
-      <label className="text-[10px] font-black uppercase tracking-widest text-primary block mb-2">{label}{required && <span className="text-secondary"> *</span>}</label>
-      <input type={type} name={name} required={required} className="w-full p-4 bg-surface border border-primary/10 rounded-sm text-sm font-medium focus:border-secondary outline-none transition-colors" />
-    </div>
   );
 }

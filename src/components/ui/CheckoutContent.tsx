@@ -1,20 +1,32 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { ShieldCheck, Landmark, ArrowLeft, Info, ShoppingBag, Minus, Plus, Trash2 } from 'lucide-react';
+import { ShieldCheck, Landmark, ArrowLeft, Info, ShoppingBag, Minus, Plus, Trash2, Tag, CheckCircle2, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCart } from '@/src/contexts/CartContext';
 import { useToast } from '@/src/contexts/ToastContext';
 import { useAuth } from '@/src/contexts/AuthContext';
+import { useReferral } from '@/src/contexts/ReferralContext';
 
 import { initializePayment } from '@/src/api/payment';
+import { recordOnlineReferral } from '@/src/api/referral';
 
 export default function Checkout() {
   const { isAuthenticated, customer } = useAuth();
   const { items: cartItems, updateQuantity, removeFromCart, itemCount, clearCart } = useCart();
   const { notify } = useToast();
+  const {
+    referralCode,
+    agentName,
+    isValid: isReferralValid,
+    isValidating: isValidatingReferral,
+    validationMessage: referralMessage,
+    applyReferralCode,
+    clearReferralCode,
+  } = useReferral();
+  const [referralInput, setReferralInput] = useState('');
   const router = useRouter();
   const [formData, setFormData] = useState({
     firstName: '',
@@ -62,6 +74,12 @@ export default function Checkout() {
     }
   }, [isAuthenticated, router]);
 
+  useEffect(() => {
+    if (referralCode) {
+      setReferralInput(referralCode);
+    }
+  }, [referralCode]);
+
   if (!isAuthenticated) {
     return null;
   }
@@ -80,6 +98,7 @@ export default function Checkout() {
     setProcessingText('Initializing Secure Checkout...');
 
     try {
+      const activeRefCode = (referralInput.trim() || referralCode.trim()).toUpperCase();
       const payload = {
         customerEmail: formData.email,
         customerPhone: formData.phone,
@@ -94,13 +113,15 @@ export default function Checkout() {
           subtotal,
           processingFee: 0,
           totalAmount: total
-        }
+        },
+        ...(activeRefCode ? { referralCode: activeRefCode } : {}),
       };
 
       const response = await initializePayment(payload);
       
       const accessCode = response?.data?.accessCode || response?.accessCode;
       const authUrl = response?.data?.authorization_url || response?.data?.authorizationUrl || response?.authorization_url;
+      const initReference = response?.data?.reference || response?.reference || '';
       
       if (accessCode) {
         setProcessingText('Awaiting Payment...');
@@ -110,6 +131,27 @@ export default function Checkout() {
         paystack.resumeTransaction(accessCode, {
           onSuccess: (transaction: any) => {
             setPayState('success');
+            if (activeRefCode) {
+              const saleRef = transaction?.reference || initReference || `FENDOL-WEB-${Date.now()}`;
+              const fullName = `${formData.firstName} ${formData.lastName}`.trim() || customer?.fullName || '';
+              void recordOnlineReferral({
+                referralCode: activeRefCode,
+                saleReference: saleRef,
+                saleId: String(transaction?.id || saleRef),
+                channel: 'online',
+                orderAmount: total,
+                amountPaid: total,
+                transactionDate: new Date().toISOString(),
+                customer: {
+                  key: customer?.id
+                    ? `customer:${customer.id}`
+                    : `email:${(formData.email || '').trim().toLowerCase()}`,
+                  name: fullName || undefined,
+                  email: formData.email || undefined,
+                  phone: formData.phone || undefined,
+                },
+              });
+            }
             setTimeout(() => {
               setShowPaystack(false);
               clearCart();
@@ -251,6 +293,63 @@ export default function Checkout() {
                 </section>
 
 
+
+                <hr className="border-primary/10" />
+
+                <section>
+                  <div className="flex items-center gap-3 mb-6">
+                    <span className="w-8 h-8 font-black bg-secondary text-on-secondary text-sm flex items-center justify-center rounded-sm">03</span>
+                    <div>
+                      <h2 className="text-xl font-extrabold uppercase tracking-tight">Referral Code (Optional)</h2>
+                      <p className="text-xs text-on-surface-variant">Have an agent&apos;s referral code? Enter it below so they receive credit for your order.</p>
+                    </div>
+                  </div>
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <div className="relative flex-1">
+                      <Tag size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant/60" />
+                      <input
+                        type="text"
+                        className="w-full bg-surface-container/50 border-2 border-outline/10 pl-11 pr-10 py-4 font-mono text-sm uppercase focus:border-secondary outline-none transition-all rounded-sm font-semibold"
+                        value={referralInput}
+                        onChange={(e) => setReferralInput(e.target.value.toUpperCase())}
+                        placeholder="e.g. FEND-HFF-9212"
+                      />
+                      {referralInput && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setReferralInput('');
+                            clearReferralCode();
+                          }}
+                          aria-label="Clear referral code"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant/60 hover:text-primary cursor-pointer"
+                        >
+                          <X size={16} />
+                        </button>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      disabled={isValidatingReferral || !referralInput.trim()}
+                      onClick={() => void applyReferralCode(referralInput)}
+                      className="px-6 py-4 bg-surface-container border-2 border-primary/15 text-primary text-xs font-black uppercase tracking-widest rounded-sm hover:border-secondary hover:text-secondary transition-colors disabled:opacity-40 cursor-pointer"
+                    >
+                      {isValidatingReferral ? 'Checking…' : 'Apply Code'}
+                    </button>
+                  </div>
+                  {referralMessage && (
+                    <div
+                      className={`mt-3 flex items-center gap-2 text-xs font-semibold px-3.5 py-2.5 rounded-sm ${
+                        isReferralValid
+                          ? 'bg-green-500/10 text-green-700 dark:text-green-400 border border-green-500/20'
+                          : 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20'
+                      }`}
+                    >
+                      {isReferralValid ? <CheckCircle2 size={15} /> : <Info size={15} />}
+                      <span>{referralMessage}</span>
+                    </div>
+                  )}
+                </section>
 
                 <button type="submit" className="w-full bg-primary text-on-primary py-6 rounded-sm font-black text-lg shadow-xl shadow-primary/10 hover:bg-secondary hover:text-on-secondary transition-all flex items-center justify-center gap-3 uppercase tracking-widest active:scale-[0.98]">
                   Confirm Order • ₦{total.toLocaleString()}

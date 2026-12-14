@@ -19,6 +19,7 @@ export interface InitializePaymentPayload {
     processingFee: number;
     totalAmount: number;
   };
+  referralCode?: string;
 }
 
 export async function initializePayment(payload: InitializePaymentPayload) {

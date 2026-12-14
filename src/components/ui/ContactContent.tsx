@@ -1,139 +1,269 @@
 "use client";
 
-import React from 'react';
-import { motion } from 'motion/react';
-import { Phone, Mail, MapPin, Clock, MessageSquare } from 'lucide-react';
+import React, { useState } from "react";
+import { MessageSquare, Check } from "lucide-react";
+
+const FAQS = [
+  {
+    q: "Do you deliver outside Aba and Lagos?",
+    a: "Yes. We ship nationwide across Nigeria using tracked transit partners, with delivery taking 24 hours to 5 business days depending on your state.",
+  },
+  {
+    q: "Is there a minimum order for home kitchens?",
+    a: "No minimum applies to retail packs. You can order a single pack for a family pot of soup or multiple cartons for events.",
+  },
+  {
+    q: "When does wholesale pricing apply?",
+    a: "Wholesale pricing begins at 10 kg for single-line orders or 25 kg for mixed cartons. Use the intake form above for our current wholesale sheet.",
+  },
+  {
+    q: "How should I store smoked catfish at home?",
+    a: "Keep opened packs in an airtight container in a cool, dry cupboard. For storage beyond 60 days, seal tightly and freeze.",
+  },
+];
 
 export default function Contact() {
+  const [submitted, setSubmitted] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitted(true);
+  };
+
   return (
-    <main className="px-6 md:px-16 max-w-[1440px] mx-auto overflow-hidden">
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="max-w-4xl"
-      >
-        <span className="font-mono text-xs text-secondary mb-4 block uppercase tracking-widest font-bold">CONNECT WITH OUR TEAM</span>
-        <h1 className="text-4xl md:text-6xl text-primary font-display font-black uppercase tracking-tighter mb-16 leading-[0.9]">We're Ready <br/>To Deliver.</h1>
-      </motion.div>
+    <main className="max-w-[1400px] mx-auto px-6 md:px-12 py-12 md:py-20">
+      <section className="max-w-3xl pb-12 border-b border-outline-variant">
+        <h1 className="type-heading text-primary mb-4">
+          Talk directly with our Aba dispatch desk
+        </h1>
+        <p className="type-body text-on-surface-variant max-w-[58ch]">
+          Reach out for retail orders, restaurant supply schedules, or bulk
+          carton quotes across Nigeria.
+        </p>
+      </section>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-32 items-start mb-32">
-        <div className="space-y-12">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-            <div className="space-y-4 p-8 bg-surface-container/30 border border-primary/5 rounded-xl">
-              <div className="flex items-center gap-3 text-primary">
-                <MapPin size={24} className="text-secondary" />
-                <h3 className="font-display font-black uppercase tracking-tight text-lg">Central Hub</h3>
-              </div>
-              <p className="text-on-surface-variant font-medium text-sm leading-relaxed">Lagos State, Nigeria<br/><span className="text-[10px] font-bold opacity-40 uppercase">Inventory pick-up by appointment only</span></p>
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-14 py-16 items-start">
+        {/* Left: Direct channels */}
+        <div className="lg:col-span-5 space-y-10">
+          <dl className="border-t border-outline-variant divide-y divide-outline-variant">
+            <div className="py-5">
+              <dt className="type-sm font-medium text-on-surface-variant mb-1">
+                Processing hub
+              </dt>
+              <dd className="type-body font-semibold text-primary">
+                Kilometer 5 Osisioma Industrial Layout, Aba, Abia State
+              </dd>
             </div>
-            
-            <div className="space-y-4 p-8 bg-surface-container/30 border border-primary/5 rounded-xl">
-              <div className="flex items-center gap-3 text-primary">
-                <Phone size={24} className="text-secondary" />
-                <h3 className="font-display font-black uppercase tracking-tight text-lg">Direct Line</h3>
-              </div>
-              <p className="text-on-surface-variant font-medium text-sm leading-relaxed">+234 810 555 0000<br/><span className="text-[10px] font-bold opacity-40 uppercase">Mon - Sat, 8am - 6pm</span></p>
+            <div className="py-5">
+              <dt className="type-sm font-medium text-on-surface-variant mb-1">
+                Phone lines
+              </dt>
+              <dd className="type-body font-semibold text-primary tabular-nums">
+                0805 264 1000, 0817 000 2853
+              </dd>
             </div>
+            <div className="py-5">
+              <dt className="type-sm font-medium text-on-surface-variant mb-1">
+                Email
+              </dt>
+              <dd className="type-body font-semibold text-primary">
+                <a
+                  href="mailto:admin@fendolgroup.com"
+                  className="hover:text-secondary transition-colors duration-200"
+                >
+                  admin@fendolgroup.com
+                </a>
+              </dd>
+            </div>
+            <div className="py-5">
+              <dt className="type-sm font-medium text-on-surface-variant mb-1">
+                Dispatch hours
+              </dt>
+              <dd className="type-body font-semibold text-primary tabular-nums">
+                Monday to Friday, 8:00 AM to 6:00 PM. Saturday, 9:00 AM to 4:00 PM.
+              </dd>
+            </div>
+          </dl>
 
-            <div className="space-y-4 p-8 bg-surface-container/30 border border-primary/5 rounded-xl">
-              <div className="flex items-center gap-3 text-primary">
-                <Mail size={24} className="text-secondary" />
-                <h3 className="font-display font-black uppercase tracking-tight text-lg">Inquiries</h3>
-              </div>
-              <p className="text-on-surface-variant font-medium text-sm leading-relaxed">sales@fendolgroup.com<br/><span className="text-[10px] font-bold opacity-40 uppercase">Typical response: 2 hours</span></p>
-            </div>
-
-            <div className="space-y-4 p-8 bg-surface-container/30 border border-primary/5 rounded-xl">
-              <div className="flex items-center gap-3 text-primary">
-                <Clock size={24} className="text-secondary" />
-                <h3 className="font-display font-black uppercase tracking-tight text-lg">Supply Hours</h3>
-              </div>
-              <p className="text-on-surface-variant font-medium text-sm leading-relaxed">Mon – Fri: 8am – 6pm<br/>Sat: 9am – 4pm</p>
+          <div className="p-8 rounded-2xl bg-[#0B2220] text-[#EEF3F2] space-y-4">
+            <h2 className="font-display type-body font-semibold text-white">
+              Priority WhatsApp dispatch
+            </h2>
+            <p className="type-sm text-white/80">
+              Best for same-day batch confirmation, live order tracking, and
+              rapid restocks for restaurants.
+            </p>
+            <div className="pt-2">
+              <a
+                href="https://wa.me/2348052641000"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-white text-[#0B2220] type-sm font-semibold hover:bg-white/90 transition-colors duration-200"
+              >
+                <MessageSquare size={16} /> Message on WhatsApp
+              </a>
             </div>
           </div>
+        </div>
 
-          <div className="bg-primary text-on-primary p-10 md:p-12 rounded-xl shadow-2xl relative overflow-hidden">
-            <h3 className="text-3xl font-display font-black uppercase mb-8 tracking-tighter relative z-10">Instant Ordering</h3>
-            <div className="space-y-8 relative z-10">
-              <div className="flex gap-6 items-start">
-                <div className="p-3 bg-white/10 rounded-lg">
-                  <MessageSquare className="text-secondary shrink-0" size={24} />
+        {/* Right: Wholesale Intake Form */}
+        <div className="lg:col-span-7">
+          <h2 className="type-heading text-primary mb-3">
+            Wholesale and restaurant intake
+          </h2>
+          <p className="type-body text-on-surface-variant mb-8">
+            Share your monthly volume needs and we will send current carton
+            pricing.
+          </p>
+
+          {submitted ? (
+            <div className="p-10 rounded-2xl bg-surface-container border border-outline-variant space-y-3">
+              <div className="w-10 h-10 rounded-full bg-secondary text-on-secondary flex items-center justify-center">
+                <Check size={20} />
+              </div>
+              <h3 className="font-display type-body font-semibold text-primary">
+                Inquiry sent
+              </h3>
+              <p className="type-body text-on-surface-variant">
+                Our sales desk has received your request and typically responds
+                within two business hours.
+              </p>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                  <label
+                    htmlFor="contact-name"
+                    className="block type-sm font-medium text-primary mb-2"
+                  >
+                    Your name
+                  </label>
+                  <input
+                    id="contact-name"
+                    type="text"
+                    required
+                    placeholder="Enter full name"
+                    className="w-full px-4 py-3.5 rounded-xl bg-surface border border-outline-variant text-primary type-body outline-none focus:border-secondary transition-colors duration-200"
+                  />
                 </div>
                 <div>
-                  <p className="font-black mb-1 uppercase text-sm tracking-tight text-secondary">Priority WhatsApp Channel</p>
-                  <p className="text-sm opacity-70 mb-6 font-medium leading-relaxed">Direct connection to our logistics team. Best for real-time order tracking and quick checkout.</p>
-                  <a href="#" className="bg-white text-primary px-10 py-4 rounded-sm text-xs font-black tracking-widest uppercase inline-block hover:bg-secondary hover:text-on-secondary transition-all shadow-lg active:scale-95">WhatsApp Dispatch</a>
+                  <label
+                    htmlFor="contact-business"
+                    className="block type-sm font-medium text-primary mb-2"
+                  >
+                    Business or kitchen name
+                  </label>
+                  <input
+                    id="contact-business"
+                    type="text"
+                    placeholder="Optional for personal orders"
+                    className="w-full px-4 py-3.5 rounded-xl bg-surface border border-outline-variant text-primary type-body outline-none focus:border-secondary transition-colors duration-200"
+                  />
                 </div>
               </div>
-            </div>
-          </div>
-        </div>
 
-        <div className="bg-surface border-2 border-primary/5 p-10 md:p-12 rounded-xl shadow-xl">
-          <h2 className="text-4xl font-display font-black uppercase mb-2 tracking-tighter">Wholesale Intake</h2>
-          <p className="text-on-surface-variant text-sm font-medium mb-10 opacity-70">Supply volume requirements for retail chains, hotels, and restaurants.</p>
-          
-          <form className="space-y-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-2">
-                <label className="text-[10px] font-black uppercase tracking-widest text-primary">Authorized Officer</label>
-                <input type="text" className="w-full bg-surface-container/50 border-2 border-primary/5 p-4 text-sm font-bold focus:border-secondary outline-none rounded-sm transition-all" placeholder="Enter name" />
-              </div>
-              <div className="space-y-2">
-                <label className="text-[10px] font-black uppercase tracking-widest text-primary">Entity / Business Name</label>
-                <input type="text" className="w-full bg-surface-container/50 border-2 border-primary/5 p-4 text-sm font-bold focus:border-secondary outline-none rounded-sm transition-all" placeholder="Enter company" />
-              </div>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-2">
-                <label className="text-[10px] font-black uppercase tracking-widest text-primary">Contact Number</label>
-                <input type="tel" className="w-full bg-surface-container/50 border-2 border-primary/5 p-4 text-sm font-bold focus:border-secondary outline-none rounded-sm transition-all" placeholder="+234..." />
-              </div>
-              <div className="space-y-2">
-                <label className="text-[10px] font-black uppercase tracking-widest text-primary">Supply Location</label>
-                <input type="text" className="w-full bg-surface-container/50 border-2 border-primary/5 p-4 text-sm font-bold focus:border-secondary outline-none rounded-sm transition-all" placeholder="State/City" />
-              </div>
-            </div>
-            <div className="space-y-4">
-              <label className="text-[10px] font-black uppercase tracking-widest text-primary">Projected Product Requirements</label>
-              <div className="grid grid-cols-2 gap-4">
-                {['Stockfish (Whole)', 'Stockfish (Pieces)', 'Smoked Catfish', 'Dried Crayfish'].map(item => (
-                  <label key={item} className="flex items-center gap-4 cursor-pointer group p-3 bg-surface-container/30 rounded-sm border border-primary/5 hover:border-secondary transition-all">
-                    <input type="checkbox" className="w-5 h-5 rounded-none border-2 border-primary/20 text-secondary focus:ring-0 cursor-pointer" />
-                    <span className="text-[10px] text-primary font-black uppercase tracking-tight group-hover:text-secondary transition-colors">{item}</span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                  <label
+                    htmlFor="contact-phone"
+                    className="block type-sm font-medium text-primary mb-2"
+                  >
+                    Phone number
                   </label>
-                ))}
+                  <input
+                    id="contact-phone"
+                    type="tel"
+                    required
+                    placeholder="+234 800 000 0000"
+                    className="w-full px-4 py-3.5 rounded-xl bg-surface border border-outline-variant text-primary type-body outline-none focus:border-secondary transition-colors duration-200"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="contact-location"
+                    className="block type-sm font-medium text-primary mb-2"
+                  >
+                    Delivery city and state
+                  </label>
+                  <input
+                    id="contact-location"
+                    type="text"
+                    required
+                    placeholder="e.g. Lekki, Lagos"
+                    className="w-full px-4 py-3.5 rounded-xl bg-surface border border-outline-variant text-primary type-body outline-none focus:border-secondary transition-colors duration-200"
+                  />
+                </div>
               </div>
-            </div>
-            <div className="space-y-2">
-              <label className="text-[10px] font-black uppercase tracking-widest text-primary">Message / Volume Notes</label>
-              <textarea rows={4} className="w-full bg-surface-container/50 border-2 border-primary/5 p-4 text-sm font-bold focus:border-secondary outline-none resize-none rounded-sm transition-all" placeholder="Describe your average monthly volume..."></textarea>
-            </div>
-            <button className="w-full bg-primary text-on-primary py-5 font-black text-xs uppercase tracking-widest hover:bg-secondary hover:text-on-secondary transition-all shadow-lg active:scale-95">Dispatch Request</button>
-          </form>
-        </div>
-      </div>
 
-      {/* FAQ Section */}
-      <section className="mb-32">
-        <h2 className="text-4xl md:text-5xl text-primary font-display font-black uppercase tracking-tighter mb-16 text-center">Logistics FAQ</h2>
-        <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10">
-          <div className="p-8 bg-surface-container/30 border-2 border-primary/5 rounded-xl hover:bg-surface transition-all">
-            <h3 className="font-display font-black text-lg uppercase text-primary mb-3 tracking-tight">Do you deliver outside Lagos?</h3>
-            <p className="text-on-surface-variant text-sm font-medium leading-relaxed opacity-80">Yes. We ship nationwide via GIG Logistics or trusted transit partners. Typical transit time is 2-4 business days nationwide.</p>
-          </div>
-          <div className="p-8 bg-surface-container/30 border-2 border-primary/5 rounded-xl hover:bg-surface transition-all">
-            <h3 className="font-display font-black text-lg uppercase text-primary mb-3 tracking-tight">Minimum Retail Orders?</h3>
-            <p className="text-on-surface-variant text-sm font-medium leading-relaxed opacity-80">We have no minimum for retail orders. We believe every kitchen deserves quality fish, whether for a family meal or a small pot.</p>
-          </div>
-          <div className="p-8 bg-surface-container/30 border-2 border-primary/5 rounded-xl hover:bg-surface transition-all">
-            <h3 className="font-display font-black text-lg uppercase text-primary mb-3 tracking-tight">Bulk Supply Pricing?</h3>
-            <p className="text-on-surface-variant text-sm font-medium leading-relaxed opacity-80">Wholesale pricing triggers at 10kg+ for single products or 25kg+ for mixed inventory. Contact our sales desk for the current price list.</p>
-          </div>
-          <div className="p-8 bg-surface-container/30 border-2 border-primary/5 rounded-xl hover:bg-surface transition-all">
-            <h3 className="font-display font-black text-lg uppercase text-primary mb-3 tracking-tight">Storage Best Practices?</h3>
-            <p className="text-on-surface-variant text-sm font-medium leading-relaxed opacity-80">Store in an airtight container in a cool, ventilated area. For long-term preservation beyond 60 days, vacuum seal and freeze at -18°C.</p>
-          </div>
+              <div>
+                <span className="block type-sm font-medium text-primary mb-3">
+                  Products of interest
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {[
+                    "Smoked catfish packs",
+                    "Mixed catfish combos",
+                    "Whole stockfish",
+                    "Dried crayfish and bonga",
+                  ].map((item) => (
+                    <label
+                      key={item}
+                      className="flex items-center gap-3 cursor-pointer py-2 type-body text-primary"
+                    >
+                      <input
+                        type="checkbox"
+                        className="w-4 h-4 accent-secondary rounded cursor-pointer"
+                      />
+                      <span>{item}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="contact-notes"
+                  className="block type-sm font-medium text-primary mb-2"
+                >
+                  Order notes or monthly volume
+                </label>
+                <textarea
+                  id="contact-notes"
+                  rows={4}
+                  placeholder="Tell us the pack sizes or monthly carton quantity you need..."
+                  className="w-full px-4 py-3.5 rounded-xl bg-surface border border-outline-variant text-primary type-body outline-none focus:border-secondary transition-colors duration-200 resize-none"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="px-8 py-4 rounded-full bg-secondary text-on-secondary type-body font-semibold hover:opacity-92 transition-opacity duration-200 cursor-pointer"
+              >
+                Send wholesale request
+              </button>
+            </form>
+          )}
+        </div>
+      </section>
+
+      {/* Logistics FAQ */}
+      <section className="py-16 border-t border-outline-variant">
+        <h2 className="type-heading text-primary mb-12">
+          Common delivery questions
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
+          {FAQS.map((item) => (
+            <div
+              key={item.q}
+              className="pt-6 border-t border-outline-variant space-y-2.5"
+            >
+              <h3 className="font-display type-body font-semibold text-primary">
+                {item.q}
+              </h3>
+              <p className="type-body text-on-surface-variant">{item.a}</p>
+            </div>
+          ))}
         </div>
       </section>
     </main>
