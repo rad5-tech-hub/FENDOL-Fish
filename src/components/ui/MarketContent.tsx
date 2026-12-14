@@ -1,131 +1,172 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from 'react';
-import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
-import { motion } from 'motion/react';
-import usePublicProducts from '@/src/hooks/usePublicProducts';
+import React, { useState, useEffect, Suspense } from "react";
+import Link from "next/link";
+import { useSearchParams, useRouter } from "next/navigation";
+import { X } from "lucide-react";
+import usePublicProducts from "@/src/hooks/usePublicProducts";
+
+function formatTitleCase(name: string) {
+  return name.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase());
+}
 
 function MarketContent() {
   const searchParams = useSearchParams();
-  const searchBarQuery = searchParams.get('search');
-  const [activeCategory, setActiveCategory] = useState('All Products');
+  const router = useRouter();
+  const searchBarQuery = searchParams.get("search");
+  const [activeCategory, setActiveCategory] = useState("All Products");
   const { products, categories, loading, error } = usePublicProducts();
 
   useEffect(() => {
     if (!categories.includes(activeCategory)) {
-      setActiveCategory('All Products');
+      setActiveCategory("All Products");
     }
   }, [categories, activeCategory]);
 
-  const filteredProducts = products.filter(p => {
-    const matchesCategory = activeCategory === 'All Products' || p.category === activeCategory;
-    const matchesSearch = !searchBarQuery || 
-      p.name.toLowerCase().includes(searchBarQuery.toLowerCase()) || 
+  const filteredProducts = products.filter((p) => {
+    const matchesCategory =
+      activeCategory === "All Products" || p.category === activeCategory;
+    const matchesSearch =
+      !searchBarQuery ||
+      p.name.toLowerCase().includes(searchBarQuery.toLowerCase()) ||
       p.description.toLowerCase().includes(searchBarQuery.toLowerCase()) ||
       p.category.toLowerCase().includes(searchBarQuery.toLowerCase());
     return matchesCategory && matchesSearch;
   });
 
   return (
-    <main className="max-w-[1440px] mx-auto px-6 md:px-16 transition-colors">
-      <section className="mb-16">
-        <h1 className="text-3xl md:text-5xl mb-6 uppercase font-extrabold tracking-tighter">
-          {searchBarQuery ? `Search: ${searchBarQuery}` : 'The Fresh Inventory'}
-        </h1>
-        <p className="text-lg text-on-surface-variant max-w-2xl leading-relaxed font-sans">
-          Premium supplies of stockfish, smoked catfish, and dried fish. Sourced fresh, processed hygienically, and delivered nationwide to your doorstep or restaurant.
-        </p>
+    <main className="max-w-[1400px] mx-auto px-6 md:px-12 py-12 md:py-20">
+      {/* Direct opening into live inventory */}
+      <section className="pb-10 border-b border-outline-variant flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+        <div className="max-w-2xl">
+          <h1 className="type-heading text-primary mb-4">
+            {searchBarQuery ? `Results for "${searchBarQuery}"` : "Fresh market inventory"}
+          </h1>
+          <p className="type-body text-on-surface-variant max-w-[60ch]">
+            Kiln-smoked catfish packs and mixed-size combos sorted by weight,
+            vacuum-sealed in Aba, and delivered nationwide.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-4">
+          {searchBarQuery && (
+            <button
+              type="button"
+              onClick={() => router.push("/market")}
+              className="inline-flex items-center gap-1.5 type-sm font-medium text-secondary hover:opacity-80 transition-opacity duration-200"
+            >
+              <X size={15} /> Clear search
+            </button>
+          )}
+
+          {/* Connected segmented category filter */}
+          <div
+            role="tablist"
+            aria-label="Filter products by category"
+            className="inline-flex bg-surface-container p-1 rounded-full border border-outline-variant/80"
+          >
+            {categories.map((cat) => {
+              const count =
+                cat === "All Products"
+                  ? products.length
+                  : products.filter((p) => p.category === cat).length;
+              const isSelected = activeCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setActiveCategory(cat)}
+                  className={`px-4 py-2 rounded-full type-sm font-medium transition-colors duration-200 flex items-center gap-2 ${
+                    isSelected
+                      ? "bg-primary text-on-primary"
+                      : "text-on-surface-variant hover:text-primary"
+                  }`}
+                >
+                  <span>{cat === "All Products" ? "All" : cat}</span>
+                  <span className="tabular-nums opacity-70">{count}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </section>
 
-      <div className="flex flex-col md:grid md:grid-cols-[260px_1fr] gap-12">
-        {/* Sidebar Filters */}
-        <aside className="w-full flex-shrink-0">
-          <div className="sticky top-28 bg-surface-container/30 p-8 rounded-xl border border-primary/5">
-            <h2 className="font-sans text-xs mb-8 tracking-widest text-primary font-black uppercase">Filter by Category</h2>
-            <ul className="space-y-2">
-              {categories.map(cat => (
-                <li key={cat}>
-                  <button 
-                    onClick={() => setActiveCategory(cat)}
-                    className={`font-sans text-sm w-full text-left py-3 px-4 rounded-lg flex justify-between items-center transition-all ${
-                      activeCategory === cat ? 'bg-primary text-on-primary font-bold shadow-md' : 'text-on-surface-variant hover:bg-surface-container hover:text-primary'
-                    }`}
-                  >
-                    {cat} 
-                    <span className={`text-[10px] font-bold ${activeCategory === cat ? 'opacity-70' : 'opacity-40'}`}>
-                      {cat === 'All Products' ? products.length : products.filter(p => p.category === cat).length}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </aside>
+      {/* Inventory Grid */}
+      <section className="pt-12">
+        {loading && (
+          <p className="type-body text-on-surface-variant py-16">
+            Loading inventory...
+          </p>
+        )}
+        {!loading && error && (
+          <p className="type-body text-on-surface-variant py-16">{error}</p>
+        )}
 
-        {/* Product Grid */}
-        <div className="flex-grow">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {loading && (
-              <div className="col-span-full text-on-surface-variant font-medium">
-                Loading products...
-              </div>
-            )}
-            {!loading && error && (
-              <div className="col-span-full text-on-surface-variant font-medium">
-                {error}
-              </div>
-            )}
-            {!loading && !error && filteredProducts.map((product, idx) => (
-              <motion.div 
-                key={product.id}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: idx * 0.05 }}
-                className="group flex flex-col bg-surface border border-primary/5 hover:border-primary/20 hover:shadow-xl transition-all rounded-xl overflow-hidden"
-              >
+        {!loading && !error && filteredProducts.length > 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-14">
+            {filteredProducts.map((product) => (
+              <article key={product.id} className="group flex flex-col">
                 <Link href={`/product/${product.id}`} className="flex flex-col h-full">
-                  <div className="relative aspect-square overflow-hidden bg-surface-container">
-                    <img 
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" 
-                      src={product.image} 
-                      alt={product.name}
+                  <div className="aspect-[4/3] w-full overflow-hidden rounded-xl bg-surface-container mb-5">
+                    <img
+                      src={product.image}
+                      alt={formatTitleCase(product.name)}
+                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-out-expo"
                     />
-                    {idx === 0 && (
-                      <span className="absolute top-4 left-4 bg-secondary text-on-secondary px-3 py-1 font-bold text-[9px] uppercase tracking-widest rounded-sm">Bestseller</span>
-                    )}
                   </div>
-                  <div className="p-6 flex flex-col flex-grow">
-                    <span className="text-[10px] text-secondary mb-2 uppercase font-black tracking-widest">{product.category}</span>
-                    <h3 className="text-xl font-extrabold mb-2 leading-tight group-hover:text-secondary transition-colors">{product.name}</h3>
-                    <p className="text-sm text-on-surface-variant mb-6 flex-grow line-clamp-2 leading-relaxed">{product.description}</p>
-                    <div className="flex items-center justify-between mt-auto gap-2 flex-wrap">
-                      <span className="text-xl text-primary font-black">
-                        ₦{product.price.toLocaleString()}
-                      </span>
-                      <button className="bg-primary text-on-primary font-bold text-[10px] px-4 py-3 hover:bg-secondary transition-colors active:scale-95 uppercase tracking-widest rounded-md shadow-sm flex-shrink-0">
-                        View Product
-                      </button>
-                    </div>
+                  <div className="flex items-baseline justify-between gap-4 pb-3 border-b border-outline-variant/70">
+                    <h2 className="font-display type-body font-semibold text-primary group-hover:text-secondary transition-colors duration-200">
+                      {formatTitleCase(product.name)}
+                    </h2>
+                    <span className="type-body font-semibold text-primary tabular-nums shrink-0">
+                      ₦{product.price.toLocaleString()}
+                    </span>
                   </div>
+                  <p className="type-sm text-on-surface-variant mt-3 line-clamp-2 flex-1">
+                    {product.description}
+                  </p>
+                  <p className="type-sm font-medium text-secondary mt-4">
+                    Select size and order
+                  </p>
                 </Link>
-              </motion.div>
+              </article>
             ))}
           </div>
-          {!loading && !error && filteredProducts.length === 0 && (
-            <div className="py-24 text-center">
-              <p className="text-on-surface-variant italic">No products found matching your search.</p>
-            </div>
-          )}
-        </div>
-      </div>
+        )}
+
+        {!loading && !error && filteredProducts.length === 0 && (
+          <div className="py-24 text-center space-y-4">
+            <p className="type-body text-on-surface-variant">
+              No packs matched your current filter.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveCategory("All Products");
+                router.push("/market");
+              }}
+              className="type-sm font-semibold text-secondary underline underline-offset-4"
+            >
+              Reset inventory view
+            </button>
+          </div>
+        )}
+      </section>
     </main>
   );
 }
 
 export default function Market() {
   return (
-    <Suspense fallback={<div className="py-24 text-center">Loading market...</div>}>
+    <Suspense
+      fallback={
+        <div className="max-w-[1400px] mx-auto px-6 md:px-12 py-24 type-body text-on-surface-variant">
+          Loading market...
+        </div>
+      }
+    >
       <MarketContent />
     </Suspense>
   );

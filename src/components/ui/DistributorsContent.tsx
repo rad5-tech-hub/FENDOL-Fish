@@ -1,22 +1,67 @@
 "use client";
 
-import React, { useState } from 'react';
-import { motion } from 'motion/react';
-import { TrendingUp, ShieldCheck, Megaphone, Truck, Check } from 'lucide-react';
+import React, { useState } from "react";
+import { Check, ArrowRight } from "lucide-react";
+
+const MODELS = [
+  {
+    name: "Bulk reseller",
+    desc: "Buy sealed cartons at wholesale rates and resell at healthy retail margins in your city.",
+  },
+  {
+    name: "State distributor",
+    desc: "Hold exclusive territory supply rights and manage downstream resellers across your state.",
+  },
+  {
+    name: "Market agent",
+    desc: "Operate directly from a local market hub with steady weekly restocks and clear settlements.",
+  },
+  {
+    name: "Restaurant supplier",
+    desc: "Focus on commercial kitchens, hotels, and catering teams that reorder every week.",
+  },
+];
+
+const STEPS = [
+  {
+    title: "Submit your details",
+    desc: "Share your location, preferred partnership path, and estimated monthly carton volume.",
+  },
+  {
+    title: "Partner review",
+    desc: "Our Aba commercial desk reviews your territory and responds within 48 hours.",
+  },
+  {
+    title: "Onboarding and kit",
+    desc: "Confirm your supply agreement and receive wholesale price sheets and sales assets.",
+  },
+  {
+    title: "First dispatch",
+    desc: "Place your opening carton order and begin supplying customers in your area.",
+  },
+];
+
+const PROJECTIONS = [
+  { tier: "Market agent", volume: "50 cartons monthly", range: "₦150,000 to ₦250,000" },
+  { tier: "Bulk reseller", volume: "200 cartons monthly", range: "₦600,000 to ₦900,000" },
+  { tier: "State distributor", volume: "1,000+ cartons monthly", range: "₦2.5M to ₦4M+" },
+];
 
 export default function Distributors() {
   const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState({
-    name: '',
-    phone: '',
-    email: '',
-    location: '',
-    businessType: 'Bulk Reseller',
-    capacity: '',
-    region: ''
+    name: "",
+    phone: "",
+    email: "",
+    location: "",
+    businessType: "Bulk reseller",
+    capacity: "",
+    region: "",
   });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+  ) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
@@ -25,123 +70,118 @@ export default function Distributors() {
     setSubmitted(true);
   };
 
-  const reasons = [
-    { icon: TrendingUp, title: 'High Demand', desc: 'Fish is a daily-consumption staple. Reliable, recurring sales cycle.' },
-    { icon: ShieldCheck, title: 'Trusted Brand', desc: 'Hygienically processed, consistent quality customers return for.' },
-    { icon: Megaphone, title: 'Marketing Support', desc: 'Branded materials, social assets, and lead support for active distributors.' },
-    { icon: Truck, title: 'Consistent Supply', desc: 'Year-round inventory from our farm and processing facility.' },
-  ];
-
-  const models = [
-    { name: 'Bulk Reseller', desc: 'Buy in bulk quantities, resell at retail margin in your local market.' },
-    { name: 'State Distributor', desc: 'Exclusive territory rights. Manage downstream resellers within your state.' },
-    { name: 'Market Agent', desc: 'Operate from a market stall. Daily supply, weekly settlements.' },
-    { name: 'Restaurant Supplier', desc: 'Specialize in supplying restaurants, hotels, and catering services.' },
-  ];
-
-  const steps = [
-    { n: '01', title: 'Apply', desc: 'Submit the application form below with your details and capacity.' },
-    { n: '02', title: 'Review', desc: 'Our team reviews and contacts you within 48 hours.' },
-    { n: '03', title: 'Onboarding', desc: 'Sign agreement, receive training and marketing kit.' },
-    { n: '04', title: 'Start Selling', desc: 'Place your first order and begin earning.' },
-  ];
-
   return (
-    <main className="overflow-hidden">
-      {/* Hero */}
-      <section className="relative h-[60vh] min-h-[480px] flex items-center overflow-hidden">
+    <main>
+      {/* Full-bleed Hero (y = 0 behind transparent navbar) */}
+      <section className="relative w-full min-h-[75dvh] flex items-end overflow-hidden bg-[#071413]">
         <div className="absolute inset-0 z-0">
           <img
             src="/assets/process/Parcel%20handoff%20with%20Fendol%20Fish%20box%203.png"
-            alt="Partner with Fendol"
+            alt="Fendol Fish shipping box handoff for wholesale partners"
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-black/70"></div>
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(7,20,19,0.5) 0%, rgba(7,20,19,0.28) 40%, rgba(7,20,19,0.88) 100%)",
+            }}
+          />
         </div>
-        <div className="relative z-10 px-6 md:px-16 max-w-[1440px] mx-auto w-full">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} className="max-w-3xl">
-            <span className="font-mono text-xs text-secondary mb-4 block uppercase tracking-widest font-bold">DISTRIBUTOR PROGRAM</span>
-            <h1 className="text-4xl md:text-6xl text-white font-display font-black uppercase tracking-tighter leading-[0.9] mb-6">Partner With <br/>FENDOL.</h1>
-            <p className="text-lg md:text-xl text-white/80 font-medium max-w-xl">Start earning with Nigeria's trusted fish processing brand. Bulk buying, reselling, and full distribution partnerships.</p>
-          </motion.div>
+        <div className="relative z-10 w-full max-w-[1400px] mx-auto px-6 md:px-12 pt-36 pb-16 md:pb-20">
+          <div className="max-w-3xl">
+            <h1 className="type-hero text-white mb-6">
+              Distribute clean fish across your state.
+            </h1>
+            <p className="type-body text-white/85 max-w-xl mb-8">
+              Build a recurring supply business backed by our Aba farm, steady
+              kiln capacity, and nationwide interstate dispatch.
+            </p>
+            <a
+              href="#apply"
+              className="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-secondary text-on-secondary type-body font-semibold hover:opacity-92 transition-opacity duration-200"
+            >
+              Apply for distribution
+              <ArrowRight size={18} />
+            </a>
+          </div>
         </div>
       </section>
 
-      {/* Why */}
-      <section className="py-24 px-6 md:px-16 max-w-[1440px] mx-auto">
-        <div className="mb-16">
-          <span className="font-mono text-xs text-secondary block mb-2 uppercase tracking-widest font-black">THE OPPORTUNITY</span>
-          <h2 className="text-4xl md:text-5xl text-primary uppercase font-black tracking-tighter leading-none">Why Become a Distributor</h2>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {reasons.map((r) => (
-            <div key={r.title} className="p-8 bg-surface-container/30 border border-primary/5 rounded-xl hover:border-secondary/40 transition-all">
-              <r.icon size={28} className="text-secondary mb-6" />
-              <h3 className="text-lg font-black text-primary uppercase tracking-tight mb-3">{r.title}</h3>
-              <p className="text-sm text-on-surface-variant font-medium leading-relaxed">{r.desc}</p>
+      {/* Partnership Paths */}
+      <section className="max-w-[1400px] mx-auto px-6 md:px-12 py-24">
+        <h2 className="type-heading text-primary mb-12">Partnership models</h2>
+        <div className="border-t border-outline-variant">
+          {MODELS.map((model) => (
+            <div
+              key={model.name}
+              className="py-7 border-b border-outline-variant grid grid-cols-1 md:grid-cols-12 gap-4 items-baseline"
+            >
+              <h3 className="md:col-span-4 font-display type-body font-semibold text-primary">
+                {model.name}
+              </h3>
+              <p className="md:col-span-8 type-body text-on-surface-variant max-w-[60ch]">
+                {model.desc}
+              </p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Models */}
-      <section className="py-24 px-6 md:px-16 bg-surface-container/20">
-        <div className="max-w-[1440px] mx-auto">
-          <div className="mb-16">
-            <span className="font-mono text-xs text-secondary block mb-2 uppercase tracking-widest font-black">CHOOSE YOUR PATH</span>
-            <h2 className="text-4xl md:text-5xl text-primary uppercase font-black tracking-tighter leading-none">Distributor Models</h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {models.map((m, idx) => (
-              <div key={m.name} className="p-10 bg-surface border border-primary/5 rounded-2xl flex gap-6 hover:shadow-xl transition-all">
-                <div className="shrink-0 w-12 h-12 bg-primary text-on-primary flex items-center justify-center rounded-sm font-black text-lg">{String(idx + 1).padStart(2, '0')}</div>
-                <div>
-                  <h3 className="text-xl font-black text-primary uppercase tracking-tight mb-3">{m.name}</h3>
-                  <p className="text-sm text-on-surface-variant font-medium leading-relaxed">{m.desc}</p>
-                </div>
-              </div>
+      {/* Genuine 4-step onboarding sequence */}
+      <section className="w-full bg-surface-container py-24">
+        <div className="max-w-[1400px] mx-auto px-6 md:px-12">
+          <h2 className="type-heading text-primary mb-12">
+            How onboarding works
+          </h2>
+          <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+            {STEPS.map((step, idx) => (
+              <li
+                key={step.title}
+                className="pt-6 border-t border-outline-variant space-y-3"
+              >
+                <p className="type-sm font-semibold text-secondary tabular-nums">
+                  Step {idx + 1}
+                </p>
+                <h3 className="font-display type-body font-semibold text-primary">
+                  {step.title}
+                </h3>
+                <p className="type-body text-on-surface-variant">{step.desc}</p>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
 
-      {/* How It Works */}
-      <section className="py-24 px-6 md:px-16 max-w-[1440px] mx-auto">
-        <div className="mb-16">
-          <span className="font-mono text-xs text-secondary block mb-2 uppercase tracking-widest font-black">SIMPLE ONBOARDING</span>
-          <h2 className="text-4xl md:text-5xl text-primary uppercase font-black tracking-tighter leading-none">How It Works</h2>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {steps.map((s) => (
-            <div key={s.n} className="p-8 border-l-4 border-secondary bg-surface-container/30 rounded-r-xl">
-              <span className="font-mono text-xs text-secondary font-black tracking-widest">STEP {s.n}</span>
-              <h3 className="text-2xl font-black text-primary uppercase tracking-tight mt-2 mb-3">{s.title}</h3>
-              <p className="text-sm text-on-surface-variant font-medium leading-relaxed">{s.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Earnings */}
-      <section className="py-24 px-6 md:px-16 bg-primary text-on-primary">
-        <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-          <div>
-            <span className="font-mono text-xs text-secondary block mb-2 uppercase tracking-widest font-black">EARNINGS POTENTIAL</span>
-            <h2 className="text-4xl md:text-5xl uppercase font-black tracking-tighter leading-none mb-6">Real Numbers,<br/>Real Margins.</h2>
-            <p className="text-on-primary/70 font-medium leading-relaxed mb-8">Sample monthly projections based on active distributors in similar territories.</p>
+      {/* Earnings Projections */}
+      <section className="w-full bg-[#0B2220] text-[#EEF3F2] py-24">
+        <div className="max-w-[1400px] mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <div className="lg:col-span-5 space-y-4">
+            <h2 className="type-heading text-white">
+              Transparent wholesale margins
+            </h2>
+            <p className="type-body text-white/80 max-w-[52ch]">
+              Estimated monthly gross margins based on active Fendol Fish
+              partners operating across Nigerian urban markets.
+            </p>
           </div>
-          <div className="space-y-4">
-            {[
-              { tier: 'Market Agent', volume: '50 cartons/mo', earnings: '₦150,000 – ₦250,000' },
-              { tier: 'Bulk Reseller', volume: '200 cartons/mo', earnings: '₦600,000 – ₦900,000' },
-              { tier: 'State Distributor', volume: '1,000+ cartons/mo', earnings: '₦2.5M – ₦4M+' },
-            ].map((t) => (
-              <div key={t.tier} className="flex justify-between items-center p-6 bg-on-primary/5 border border-on-primary/10 rounded-xl">
+          <div className="lg:col-span-7 border-t border-white/15">
+            {PROJECTIONS.map((row) => (
+              <div
+                key={row.tier}
+                className="py-6 border-b border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+              >
                 <div>
-                  <h4 className="font-black uppercase tracking-tight">{t.tier}</h4>
-                  <p className="text-sm text-on-primary/60 font-medium">{t.volume}</p>
+                  <h3 className="font-display type-body font-semibold text-white">
+                    {row.tier}
+                  </h3>
+                  <p className="type-sm text-white/70 tabular-nums">
+                    {row.volume}
+                  </p>
                 </div>
-                <span className="text-lg font-black text-secondary">{t.earnings}</span>
+                <span className="type-body font-semibold text-[#F4A084] tabular-nums">
+                  {row.range}
+                </span>
               </div>
             ))}
           </div>
@@ -149,37 +189,109 @@ export default function Distributors() {
       </section>
 
       {/* Application Form */}
-      <section id="apply" className="py-24 px-6 md:px-16 max-w-3xl mx-auto">
-        <div className="mb-12 text-center">
-          <span className="font-mono text-xs text-secondary block mb-2 uppercase tracking-widest font-black">APPLICATION FORM</span>
-          <h2 className="text-4xl md:text-5xl text-primary uppercase font-black tracking-tighter leading-none">Apply Now</h2>
+      <section
+        id="apply"
+        className="max-w-3xl mx-auto px-6 md:px-12 py-24 scroll-mt-24"
+      >
+        <div className="mb-10 space-y-3">
+          <h2 className="type-heading text-primary">
+            Apply to become a distributor
+          </h2>
+          <p className="type-body text-on-surface-variant">
+            Tell us about your market and expected carton volume. Our commercial
+            desk responds within 48 hours.
+          </p>
         </div>
 
         {submitted ? (
-          <div className="p-12 bg-secondary/10 border-2 border-secondary rounded-2xl text-center">
-            <Check size={48} className="text-secondary mx-auto mb-4" />
-            <h3 className="text-2xl font-black text-primary uppercase tracking-tight mb-3">Application Received</h3>
-            <p className="text-on-surface-variant font-medium">Our partnerships team will reach you within 48 hours.</p>
+          <div className="p-10 rounded-2xl bg-surface-container border border-outline-variant space-y-3">
+            <div className="w-10 h-10 rounded-full bg-secondary text-on-secondary flex items-center justify-center">
+              <Check size={20} />
+            </div>
+            <h3 className="font-display type-body font-semibold text-primary">
+              Application received
+            </h3>
+            <p className="type-body text-on-surface-variant">
+              Thank you, {form.name || "partner"}. Our Aba commercial team will
+              reach out within 48 hours.
+            </p>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6 p-8 md:p-10 bg-surface-container/30 border border-primary/5 rounded-2xl">
-            <Field label="Full Name" name="name" value={form.name} onChange={handleChange} required />
-            <Field label="Phone Number" name="phone" value={form.phone} onChange={handleChange} required />
-            <Field label="Email" name="email" type="email" value={form.email} onChange={handleChange} />
-            <Field label="Location (City, State)" name="location" value={form.location} onChange={handleChange} required />
-            <div className="md:col-span-1">
-              <label className="text-[10px] font-black uppercase tracking-widest text-primary block mb-2">Business Type</label>
-              <select name="businessType" value={form.businessType} onChange={handleChange} className="w-full p-4 bg-surface border border-primary/10 rounded-sm text-sm font-medium focus:border-secondary outline-none">
-                {models.map((m) => <option key={m.name}>{m.name}</option>)}
+          <form
+            onSubmit={handleSubmit}
+            className="grid grid-cols-1 md:grid-cols-2 gap-6"
+          >
+            <FormField
+              label="Full name"
+              name="name"
+              value={form.name}
+              onChange={handleChange}
+              required
+            />
+            <FormField
+              label="Phone number"
+              name="phone"
+              value={form.phone}
+              onChange={handleChange}
+              required
+            />
+            <FormField
+              label="Email address"
+              name="email"
+              type="email"
+              value={form.email}
+              onChange={handleChange}
+            />
+            <FormField
+              label="City and state"
+              name="location"
+              value={form.location}
+              onChange={handleChange}
+              required
+            />
+            <div>
+              <label
+                htmlFor="businessType"
+                className="block type-sm font-medium text-primary mb-2"
+              >
+                Partnership model
+              </label>
+              <select
+                id="businessType"
+                name="businessType"
+                value={form.businessType}
+                onChange={handleChange}
+                className="w-full px-4 py-3.5 rounded-xl bg-surface border border-outline-variant text-primary type-body outline-none focus:border-secondary transition-colors duration-200"
+              >
+                {MODELS.map((m) => (
+                  <option key={m.name} value={m.name}>
+                    {m.name}
+                  </option>
+                ))}
               </select>
             </div>
-            <Field label="Monthly Capacity (cartons)" name="capacity" value={form.capacity} onChange={handleChange} />
+            <FormField
+              label="Monthly capacity (cartons)"
+              name="capacity"
+              value={form.capacity}
+              onChange={handleChange}
+            />
             <div className="md:col-span-2">
-              <Field label="Preferred Region" name="region" value={form.region} onChange={handleChange} />
+              <FormField
+                label="Preferred distribution region"
+                name="region"
+                value={form.region}
+                onChange={handleChange}
+              />
             </div>
-            <button type="submit" className="md:col-span-2 mt-4 w-full py-5 bg-primary text-on-primary text-xs font-black uppercase tracking-widest hover:bg-secondary transition-all rounded-sm shadow-lg">
-              Submit Application
-            </button>
+            <div className="md:col-span-2 pt-2">
+              <button
+                type="submit"
+                className="w-full sm:w-auto px-8 py-4 rounded-full bg-secondary text-on-secondary type-body font-semibold hover:opacity-92 transition-opacity duration-200 cursor-pointer"
+              >
+                Submit application
+              </button>
+            </div>
           </form>
         )}
       </section>
@@ -187,11 +299,39 @@ export default function Distributors() {
   );
 }
 
-function Field({ label, name, value, onChange, type = 'text', required = false }: any) {
+function FormField({
+  label,
+  name,
+  value,
+  onChange,
+  type = "text",
+  required = false,
+}: {
+  label: string;
+  name: string;
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  type?: string;
+  required?: boolean;
+}) {
   return (
     <div>
-      <label className="text-[10px] font-black uppercase tracking-widest text-primary block mb-2">{label}{required && <span className="text-secondary"> *</span>}</label>
-      <input type={type} name={name} value={value} onChange={onChange} required={required} className="w-full p-4 bg-surface border border-primary/10 rounded-sm text-sm font-medium focus:border-secondary outline-none transition-colors" />
+      <label
+        htmlFor={name}
+        className="block type-sm font-medium text-primary mb-2"
+      >
+        {label}
+        {required && <span className="text-secondary"> *</span>}
+      </label>
+      <input
+        id={name}
+        type={type}
+        name={name}
+        value={value}
+        onChange={onChange}
+        required={required}
+        className="w-full px-4 py-3.5 rounded-xl bg-surface border border-outline-variant text-primary type-body outline-none focus:border-secondary transition-colors duration-200"
+      />
     </div>
   );
 }

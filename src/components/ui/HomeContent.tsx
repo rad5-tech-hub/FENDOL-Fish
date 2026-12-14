@@ -1,402 +1,513 @@
 "use client";
 
-import React from 'react';
-import { motion } from 'motion/react';
-import { ArrowRight, Fish, Zap, Factory, Truck, Wallet, Handshake, CheckCircle2, MapPin, Phone, MessageCircle, Sprout, Droplets, Scissors, Flame, Package, Send } from 'lucide-react';
-import Link from 'next/link';
-import usePublicProducts from '@/src/hooks/usePublicProducts';
+import React, { useState } from "react";
+import { motion, AnimatePresence } from "motion/react";
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
+import usePublicProducts from "@/src/hooks/usePublicProducts";
+
+const PROCESS_STAGES = [
+  {
+    id: "pond",
+    label: "Live ponds",
+    title: "Raised in clean, monitored water",
+    body: "Every batch starts in our own controlled freshwater ponds in Aba. We manage feed quality and water turnover daily so the fish grows firm, clean, and free of muddy off-flavors.",
+    image: "/assets/process/Live%20pond.JPG",
+    alt: "Fendol Fish live freshwater catfish pond",
+  },
+  {
+    id: "cleaning",
+    label: "Preparation",
+    title: "Degutted, salted, and rinsed same day",
+    body: "Harvested fish move straight to our stainless preparation tables. Each catfish is thoroughly cleaned, brine-washed, and cut or coiled for even airflow before touching the racks.",
+    image: "/assets/process/butcher%20preparing%20fresh%20catfish%20segments.png",
+    alt: "Hygienic preparation of fresh catfish segments",
+  },
+  {
+    id: "smoking",
+    label: "Kiln smoking",
+    title: "Slow-dried over controlled hardwood heat",
+    body: "Modern smoking kilns draw moisture out evenly while locking in deep, clean woodsmoke aroma. No soot crust, no half-dried centers, and zero synthetic preservatives.",
+    image: "/assets/process/Smoked%20fishes%20in%20the%20oven%201.png",
+    alt: "Smoked catfish arranged on racks inside the drying kiln",
+  },
+  {
+    id: "packaging",
+    label: "Sealing",
+    title: "Sorted by weight and sealed airtight",
+    body: "Once cooled, every ring is inspected by hand, graded into small, medium, large, or extra-large packs, and sealed in food-grade packaging to protect freshness in transit.",
+    image: "/assets/process/Parcel%20handoff%20with%20Fendol%20Fish%20box%203.png",
+    alt: "Sealed Fendol Fish shipping carton ready for handoff",
+  },
+  {
+    id: "dispatch",
+    label: "Delivery",
+    title: "Dispatched nationwide to kitchens and stores",
+    body: "From single family packs to multi-carton restaurant and distributor shipments, orders leave our Aba hub daily with tracked interstate logistics.",
+    image: "/assets/process/Smiling%20man%20with%20Fendol%20Fish%20packaging.png",
+    alt: "Customer receiving packaged Fendol Fish box",
+  },
+];
+
+const DELIVERY_SCHEDULE = [
+  { region: "South East (Aba, Enugu, Owerri, Awka)", window: "24 hours" },
+  { region: "Lagos metropolitan area", window: "24 to 48 hours" },
+  { region: "Port Harcourt and South South", window: "48 hours" },
+  { region: "Abuja FCT", window: "2 to 3 days" },
+  { region: "North West and North Central", window: "3 to 4 days" },
+  { region: "All other Nigerian states", window: "2 to 5 days" },
+];
+
+const TESTIMONIALS = [
+  {
+    quote:
+      "The stockfish and catfish arrive clean, dry, and fragrant every single time. My ofe onugbu tastes like home without hours of scrubbing market dust.",
+    author: "Ada O.",
+    context: "Home kitchen, Enugu",
+  },
+  {
+    quote:
+      "Consistent smoke depth and exact pack counts matter when you run a busy kitchen. Fendol delivers on schedule and my diners notice the quality.",
+    author: "Mama Kunle",
+    context: "Restaurant owner, Lagos",
+  },
+  {
+    quote:
+      "Our Abuja cartons arrive properly sealed with zero breakage. Fair wholesale margins and steady year-round inventory keep our customers reordering.",
+    author: "Blessing A.",
+    context: "Regional distributor, Abuja",
+  },
+];
+
+const PARTNER_TERMS = [
+  {
+    title: "Wholesale tier pricing",
+    detail: "Direct farm-gate margins that scale cleanly as your monthly carton volume grows.",
+  },
+  {
+    title: "Year-round kiln capacity",
+    detail: "Reliable weekly supply from our Aba facility so your shelves never run dry.",
+  },
+  {
+    title: "Protected territory options",
+    detail: "Dedicated regional distribution agreements for committed state partners.",
+  },
+  {
+    title: "Ready-to-use sales kits",
+    detail: "Branded photography, pack spec sheets, and direct dispatch support for your team.",
+  },
+];
+
+function formatTitleCase(name: string) {
+  return name
+    .toLowerCase()
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+}
 
 export default function Home() {
   const { products, loading, error } = usePublicProducts();
-  const featuredSelection = products.slice(0, 3);
+  const [activeStageId, setActiveStageId] = useState(PROCESS_STAGES[0].id);
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [subscribed, setSubscribed] = useState(false);
 
-  const processSteps = [
-    {
-      icon: Sprout,
-      title: 'Fish Farming',
-      desc: 'Healthy fish are raised in controlled ponds.',
-      image: '/assets/process/Live%20pond.JPG',
-    },
-    {
-      icon: Droplets,
-      title: 'Cleaning & Processing',
-      desc: 'Hygienic preparation and treatment.',
-      image: '/assets/process/butcher%20preparing%20fresh%20catfish%20segments.png',
-    },
-    {
-      icon: Scissors,
-      title: 'Harvesting',
-      desc: 'Fish are selected and sorted carefully.',
-      image: '/assets/process/Smoked%20fish%20presentation%20in%20smoky%20setting%20%281%29.png',
-    },
-    {
-      icon: Flame,
-      title: 'Drying / Smoking',
-      desc: 'Traditional and modern preservation methods.',
-      image: '/assets/process/Smoked%20fishes%20in%20the%20oven%201.png',
-    },
-    {
-      icon: Package,
-      title: 'Packaging',
-      desc: 'Sealed and quality-checked.',
-      image: '/assets/process/Parcel%20handoff%20with%20Fendol%20Fish%20box%203.png',
-    },
-    {
-      icon: Send,
-      title: 'Delivery',
-      desc: 'Shipped to homes, restaurants, and distributors.',
-      image: '/assets/process/Smiling%20man%20with%20Fendol%20Fish%20packaging.png',
-    },
-  ];
+  const featuredProducts = products.slice(0, 3);
+  const activeStage =
+    PROCESS_STAGES.find((stage) => stage.id === activeStageId) ||
+    PROCESS_STAGES[0];
 
-  const whyChoose = [
-    { icon: Fish, title: 'Quality Assurance', desc: 'Every batch is inspected before it leaves our facility.' },
-    { icon: Zap, title: 'Fresh Processing', desc: 'Same-day processing keeps flavor and nutrition intact.' },
-    { icon: Factory, title: 'Large Scale Capacity', desc: 'Inventory built for bulk orders without compromise.' },
-    { icon: Truck, title: 'Fast Delivery', desc: 'Reliable nationwide dispatch in 24–72 hours.' },
-    { icon: Wallet, title: 'Affordable Bulk Pricing', desc: 'Tiered pricing that scales with your volume.' },
-    { icon: Handshake, title: 'Trusted by Businesses', desc: 'Restaurants, hotels, and distributors reorder weekly.' },
-  ];
-
-  const deliveryTimelines = [
-    { region: 'Lagos', time: '24 – 48 hrs' },
-    { region: 'South East', time: '24 hrs' },
-    { region: 'Abuja', time: '2 – 3 days' },
-    { region: 'Port Harcourt', time: '48 hrs' },
-    { region: 'North West', time: '3 – 4 days' },
-    { region: 'Nationwide', time: '2 – 5 days' },
-  ];
+  const handleNewsletterSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newsletterEmail.trim()) {
+      setSubscribed(true);
+      setNewsletterEmail("");
+    }
+  };
 
   return (
-    <main className="pt-0">
-      {/* 1. HERO */}
-      <section className="relative h-[90vh] min-h-[600px] flex items-center overflow-hidden">
+    <main>
+      {/* 1. FULL-BLEED PHOTOGRAPHIC HERO (y = 0 behind borderless header) */}
+      <section className="relative w-full min-h-[100dvh] flex items-end overflow-hidden bg-[#071413]">
         <div className="absolute inset-0 z-0">
           <img
-            className="w-full h-full object-cover"
-            src="/assets/landingimages/Smoked fishes in the oven 2.png"
-            alt="Fendol Fish Premium Supply"
+            src="/assets/landingimages/Smoked%20fishes%20in%20the%20oven%202.png"
+            alt="Smoked catfish arranged on racks inside the Fendol Fish kiln"
+            className="w-full h-full object-cover object-center"
           />
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px]"></div>
-          <div className="absolute inset-0 smoke-overlay opacity-30"></div>
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(7,20,19,0.58) 0%, rgba(7,20,19,0.28) 40%, rgba(7,20,19,0.88) 100%)",
+            }}
+          />
         </div>
-        <div className="relative z-10 px-6 md:px-16 max-w-[1440px] mx-auto w-full pt-20 grid grid-cols-1 items-center">
+
+        <div className="relative z-10 w-full max-w-[1400px] mx-auto px-6 md:px-12 pt-36 pb-16 md:pb-24">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: 'easeOut' }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            className="max-w-4xl"
           >
-            <h1 className="text-3xl md:text-5xl text-white mb-6 leading-tight font-display font-extrabold uppercase">From Pond to Processing <br/>to Your Doorstep.</h1>
-
-            <ul className="flex flex-wrap gap-x-6 gap-y-2 mb-10 text-white/80 text-sm font-medium">
-              <li className="flex items-center gap-2"><CheckCircle2 size={16} className="text-secondary" /> Same-day processing</li>
-              <li className="flex items-center gap-2"><CheckCircle2 size={16} className="text-secondary" /> Nationwide delivery</li>
-              <li className="flex items-center gap-2"><CheckCircle2 size={16} className="text-secondary" /> Bulk & retail</li>
-            </ul>
-
-            <div className="flex flex-col sm:flex-row gap-4 mb-8">
-              <Link href="/market" className="bg-secondary text-on-secondary px-10 py-4 font-sans text-sm items-center justify-center flex tracking-tight hover:opacity-90 transition-opacity uppercase font-bold rounded-sm shadow-xl">
-                Shop Fish
-              </Link>
-              <Link href="/distributors" className="border border-white/40 text-white px-10 py-4 font-sans text-sm items-center justify-center flex tracking-tight hover:bg-white/10 transition-colors uppercase font-bold rounded-sm">
-                Become a Distributor
-              </Link>
-            </div>
-
+            <h1 className="type-hero text-white mb-6">
+              Clean smoked fish, straight from our ponds.
+            </h1>
+            <p className="type-body text-white/85 max-w-xl mb-9">
+              We raise, kiln-smoke, and vacuum-seal catfish and stockfish in Aba
+              for homes, restaurants, and bulk buyers across Nigeria.
+            </p>
+            <Link
+              href="/market"
+              className="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-secondary text-on-secondary type-body font-semibold hover:opacity-92 transition-opacity duration-200"
+            >
+              Shop the market
+              <ArrowRight size={18} />
+            </Link>
           </motion.div>
-
         </div>
       </section>
 
-      {/* 2. QUICK TRUST BAR */}
-      <section className="bg-surface-container border-y border-primary/5">
-        <div className="max-w-[1440px] mx-auto px-6 md:px-16 py-6 grid grid-cols-2 md:grid-cols-5 gap-6">
-          {[
-            'Hygienically Processed',
-            'Nationwide Delivery',
-            'Bulk Orders Available',
-            'Fresh Daily Supply',
-            'Secure Payments',
-          ].map((t) => (
-            <div key={t} className="flex items-center gap-2 text-on-surface-variant">
-              <CheckCircle2 size={16} className="text-secondary shrink-0" />
-              <span className="text-xs font-bold uppercase tracking-wider">{t}</span>
+      {/* 2. FEATURED HARVEST (Asymmetric Editorial Grid) */}
+      <section className="w-full max-w-[1400px] mx-auto px-6 md:px-12 py-24 md:py-32">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10 border-b border-outline-variant">
+          <h2 className="type-heading text-primary max-w-xl">
+            Freshly smoked packs ready for dispatch
+          </h2>
+          <Link
+            href="/market"
+            className="inline-flex items-center gap-2 type-body font-semibold text-primary hover:text-secondary transition-colors duration-200 shrink-0"
+          >
+            Browse full inventory
+            <ArrowRight size={18} />
+          </Link>
+        </div>
+
+        {loading && (
+          <p className="type-body text-on-surface-variant py-16">
+            Loading current harvest packs...
+          </p>
+        )}
+        {!loading && error && (
+          <p className="type-body text-on-surface-variant py-16">{error}</p>
+        )}
+
+        {!loading && !error && featuredProducts.length > 0 && (
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-x-8 gap-y-14 pt-12">
+            {featuredProducts.map((product, idx) => {
+              const isLead = idx === 0;
+              return (
+                <article
+                  key={product.id}
+                  className={
+                    isLead
+                      ? "md:col-span-6 group"
+                      : "md:col-span-3 group"
+                  }
+                >
+                  <Link href={`/product/${product.id}`} className="block">
+                    <div
+                      className={`w-full overflow-hidden rounded-xl bg-surface-container mb-5 ${
+                        isLead ? "aspect-[4/3]" : "aspect-[3/4]"
+                      }`}
+                    >
+                      <img
+                        src={product.image}
+                        alt={formatTitleCase(product.name)}
+                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-out-expo"
+                      />
+                    </div>
+                    <div className="flex items-baseline justify-between gap-4 pb-3 border-b border-outline-variant/70">
+                      <h3 className="font-display type-body font-semibold text-primary group-hover:text-secondary transition-colors duration-200">
+                        {formatTitleCase(product.name)}
+                      </h3>
+                      <span className="type-body font-semibold text-primary tabular-nums shrink-0">
+                        ₦{product.price.toLocaleString()}
+                      </span>
+                    </div>
+                    <p className="type-sm text-on-surface-variant mt-3 line-clamp-2 max-w-[52ch]">
+                      {product.description}
+                    </p>
+                  </Link>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* 3. INTERACTIVE PROCESS STAGE (Pond to Parcel) */}
+      <section className="w-full bg-surface-container py-24 md:py-32">
+        <div className="max-w-[1400px] mx-auto px-6 md:px-12">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-12">
+            <div className="max-w-2xl">
+              <h2 className="type-heading text-primary mb-4">
+                How every batch moves from pond to parcel
+              </h2>
+              <p className="type-body text-on-surface-variant max-w-[60ch]">
+                Because we farm, clean, kiln-smoke, and pack under one roof in
+                Aba, you never have to guess where your fish came from or how it
+                was handled.
+              </p>
             </div>
-          ))}
+
+            {/* Connected Segmented Control (non-button cluster) */}
+            <div
+              role="tablist"
+              aria-label="Processing stages"
+              className="inline-flex flex-wrap bg-surface p-1.5 rounded-2xl xl:rounded-full border border-outline-variant/80 self-start shrink-0 gap-1"
+            >
+              {PROCESS_STAGES.map((stage) => {
+                const isSelected = stage.id === activeStageId;
+                return (
+                  <button
+                    key={stage.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => setActiveStageId(stage.id)}
+                    className={`px-3.5 py-2 rounded-xl xl:rounded-full type-sm font-medium whitespace-nowrap transition-colors duration-200 cursor-pointer ${
+                      isSelected
+                        ? "bg-primary text-on-primary"
+                        : "text-on-surface-variant hover:text-primary"
+                    }`}
+                  >
+                    {stage.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeStage.id}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center"
+            >
+              <div className="lg:col-span-7 aspect-[16/10] rounded-2xl overflow-hidden bg-surface-container-high">
+                <img
+                  src={activeStage.image}
+                  alt={activeStage.alt}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="lg:col-span-5 space-y-5">
+                <h3 className="type-heading text-primary">
+                  {activeStage.title}
+                </h3>
+                <p className="type-body text-on-surface-variant max-w-[56ch]">
+                  {activeStage.body}
+                </p>
+                <div className="pt-2">
+                  <Link
+                    href="/gallery"
+                    className="inline-flex items-center gap-2 type-body font-semibold text-secondary hover:opacity-80 transition-opacity duration-200"
+                  >
+                    Explore the smokehouse gallery
+                    <ArrowRight size={18} />
+                  </Link>
+                </div>
+              </div>
+            </motion.div>
+          </AnimatePresence>
         </div>
       </section>
 
-      {/* 3. ABOUT FENDOL (SHORT) */}
-      <section className="py-24 px-6 md:px-16 max-w-[1440px] mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-          <div className="aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl">
+      {/* 4. EDITORIAL ORIGIN SPREAD (Deep Marine Ink Block) */}
+      <section className="w-full bg-[#0B2220] text-[#EEF3F2]">
+        <div className="max-w-[1400px] mx-auto px-6 md:px-12 py-24 md:py-32 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+          <div className="lg:col-span-6 aspect-[4/3] lg:aspect-[3/4] max-h-[600px] w-full rounded-2xl overflow-hidden bg-[#143633]">
             <img
-              src="/assets/landingimages/Smoked fish presentation in smoky setting.png"
-              alt="The Fendol team"
+              src="/assets/Smoked%20fish%20presentation%20in%20smoky%20setting%201%20(1).png"
+              alt="Freshly smoked Fendol Fish catfish presented in a smoky setting"
               className="w-full h-full object-cover"
             />
           </div>
-          <div>
-            <span className="font-mono text-xs text-secondary mb-2 block uppercase tracking-widest font-black">ABOUT FENDOL</span>
-            <h2 className="text-4xl md:text-5xl text-primary uppercase font-black tracking-tighter leading-none mb-6">Built for Trust,<br/>Delivered with Care.</h2>
-            <p className="text-on-surface-variant font-medium leading-relaxed mb-4">FENDOL was started to solve a simple problem: most Nigerian homes and businesses can't reliably get clean, hygienically processed fish at fair prices.</p>
-            <p className="text-on-surface-variant font-medium leading-relaxed mb-8">We raise, process, and deliver fish ourselves — so quality is never a gamble. From our farm in Aba to kitchens across Nigeria, every order carries our commitment to freshness, safety, and consistency.</p>
-            <Link href="/about" className="inline-flex items-center gap-3 text-primary font-black uppercase tracking-widest text-sm hover:text-secondary transition-colors">
-              Read Our Story <ArrowRight size={16} />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. FEATURED PRODUCTS */}
-      <section className="py-24 px-6 md:px-16 max-w-[1440px] mx-auto bg-surface-container/20">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-16 gap-6">
-          <div>
-            <span className="font-mono text-xs text-secondary block mb-2 uppercase tracking-widest font-black">FEATURED PRODUCTS</span>
-            <h2 className="text-4xl md:text-5xl text-primary uppercase font-black tracking-tighter leading-none">Bestselling Units</h2>
-          </div>
-          <Link href="/market" className="p-4 bg-primary text-on-primary font-sans text-xs font-black hover:bg-secondary hover:text-on-secondary transition-all uppercase tracking-widest rounded-sm shadow-lg">
-            BROWSE FULL INVENTORY
-          </Link>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
-          {loading && (
-            <div className="col-span-full text-on-surface-variant font-medium">
-              Loading products...
-            </div>
-          )}
-          {!loading && error && (
-            <div className="col-span-full text-on-surface-variant font-medium">
-              {error}
-            </div>
-          )}
-          {!loading && !error && featuredSelection.length === 0 && (
-            <div className="col-span-full text-on-surface-variant font-medium">
-              No products available right now.
-            </div>
-          )}
-          {!loading && !error && featuredSelection.map((product, idx) => (
-            <motion.div
-              key={product.id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ delay: idx * 0.1 }}
-              viewport={{ once: true }}
-              className="group flex flex-col h-full bg-surface border border-primary/5 rounded-2xl overflow-hidden hover:shadow-2xl transition-all"
-            >
-              <Link href={`/product/${product.id}`} className="flex flex-col h-full">
-                <div className="aspect-[4/5] bg-surface-container overflow-hidden">
-                  <img className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" src={product.image} alt={product.name} />
-                </div>
-                <div className="flex flex-col flex-1 p-8">
-                  <div className="flex justify-between items-start gap-4 mb-4">
-                    <h3 className="text-xl font-black text-primary group-hover:text-secondary transition-colors leading-tight uppercase tracking-tight">{product.name}</h3>
-                    <span className="text-xl font-black text-primary shrink-0">₦{product.price.toLocaleString()}</span>
-                  </div>
-                  <span className="text-[10px] text-secondary uppercase font-black tracking-widest mb-4 inline-block bg-secondary/10 px-2 py-1 rounded-sm w-fit">{product.tag}</span>
-                  <p className="text-sm text-on-surface-variant line-clamp-2 mb-8 leading-relaxed font-medium">{product.description}</p>
-                  <button className="mt-auto w-full py-4 bg-primary text-on-primary text-[10px] font-black uppercase tracking-widest hover:bg-secondary transition-all rounded-sm shadow-md">
-                    VIEW SPECIFICATIONS
-                  </button>
-                </div>
-              </Link>
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      {/* 5. OUR PROCESS */}
-      <section className="py-24 px-6 md:px-16 max-w-[1440px] mx-auto">
-        <div className="mb-16 max-w-3xl">
-          <span className="font-mono text-xs text-secondary block mb-2 uppercase tracking-widest font-black">HOW IT WORKS</span>
-          <h2 className="text-4xl md:text-5xl text-primary uppercase font-black tracking-tighter leading-none mb-4">Our Process</h2>
-          <p className="text-on-surface-variant font-medium leading-relaxed">From pond to packaging, every step is designed to deliver fish you can trust.</p>
-        </div>
-
-        <div className="relative">
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
-            {processSteps.map((step, idx) => (
-              <motion.div
-                key={step.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ delay: idx * 0.08 }}
-                viewport={{ once: true }}
-                className="relative text-center border border-primary/10 bg-surface bg-cover bg-center overflow-hidden"
-                style={{ backgroundImage: `url(${step.image})` }}
-              >
-                <div className="absolute inset-0 bg-black/70 dark:bg-black/90"></div>
-                <div className="relative z-10 p-6 bg-cover bg-center">
-                  <div className="w-20 h-20 mx-auto mb-4 bg-secondary text-on-secondary rounded-full flex items-center justify-center shadow-lg">
-                  <step.icon size={28} />
-                </div>
-                <span className="font-mono text-[10px] text-secondary font-black tracking-widest block mb-1">STEP {String(idx + 1).padStart(2, '0')}</span>
-                <h3 className="text-sm font-black text-on-primary uppercase tracking-tight mb-2">{step.title}</h3>
-                <p className="text-xs text-on-primary/80 font-medium leading-relaxed">{step.desc}</p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 6. WHY CHOOSE FENDOL */}
-      <section className="py-24 px-6 md:px-16 bg-surface-container/20">
-        <div className="max-w-[1440px] mx-auto">
-          <div className="mb-16 max-w-3xl">
-            <span className="font-mono text-xs text-secondary block mb-2 uppercase tracking-widest font-black">WHY CHOOSE FENDOL</span>
-            <h2 className="text-4xl md:text-5xl text-primary uppercase font-black tracking-tighter leading-none">Six Reasons Buyers <br/>Keep Coming Back.</h2>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {whyChoose.map((w) => (
-              <div key={w.title} className="p-8 bg-surface border border-primary/5 rounded-xl hover:border-secondary/40 hover:shadow-lg transition-all">
-                <div className="w-12 h-12 bg-primary/10 text-secondary rounded-sm flex items-center justify-center mb-5">
-                  <w.icon size={22} />
-                </div>
-                <h3 className="text-lg font-black text-primary uppercase tracking-tight mb-2">{w.title}</h3>
-                <p className="text-sm text-on-surface-variant font-medium leading-relaxed">{w.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 7. DELIVERY MODEL */}
-      <section className="py-24 px-6 md:px-16 max-w-[1440px] mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
-          <div>
-            <span className="font-mono text-xs text-secondary block mb-2 uppercase tracking-widest font-black">DELIVERY MODEL</span>
-            <h2 className="text-4xl md:text-5xl text-primary uppercase font-black tracking-tighter leading-none mb-6">We Deliver to <br/>All of Nigeria.</h2>
-            <p className="text-on-surface-variant font-medium leading-relaxed mb-8">From single retail orders to large bulk supply, we move fish where it's needed — on time, intact, and properly sealed.</p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-10">
-              {['Retail Delivery', 'Bulk Supply', 'Restaurant Supply', 'Distributor Supply', 'Interstate Delivery'].map((m) => (
-                <div key={m} className="flex items-center gap-3 p-4 bg-surface-container/40 border border-primary/5 rounded-sm">
-                  <Truck size={16} className="text-secondary shrink-0" />
-                  <span className="text-sm font-bold text-primary">{m}</span>
-                </div>
-              ))}
-            </div>
-
-            <Link href="/track" className="inline-flex items-center gap-3 text-primary font-black uppercase tracking-widest text-sm hover:text-secondary transition-colors">
-              Track Your Order <ArrowRight size={16} />
-            </Link>
-          </div>
-
-          <div className="bg-primary text-on-primary p-8 md:p-10 rounded-2xl">
-            <div className="flex items-center gap-3 mb-6">
-              <MapPin size={24} className="text-secondary" />
-              <h3 className="text-xl font-black uppercase tracking-tight">Delivery Timelines</h3>
-            </div>
-            <div className="space-y-3">
-              {deliveryTimelines.map((d) => (
-                <div key={d.region} className="flex justify-between items-center pb-3 border-b border-on-primary/10 last:border-0">
-                  <span className="text-sm font-bold uppercase tracking-wider">{d.region}</span>
-                  <span className="font-mono text-sm font-black text-secondary">{d.time}</span>
-                </div>
-              ))}
-            </div>
-            <div className="mt-8 pt-6 border-t border-on-primary/10 text-xs font-mono uppercase tracking-widest text-on-primary/60">
-              Times vary by location and order size. Same-day available for Lagos.
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 8. FULLSCREEN FEATURE IMAGE */}
-      <section className="w-full h-screen">
-        <img
-          src="/assets/Smoked%20fish%20presentation%20in%20smoky%20setting%201%20(1).png"
-          alt="Smoked fish presentation in smoky setting"
-          className="w-full h-full object-cover"
-          loading="lazy"
-        />
-      </section>
-
-      {/* 9. TESTIMONIALS */}
-      <section className="py-24 px-6 md:px-16 bg-surface-container/20">
-        <div className="max-w-[1440px] mx-auto">
-          <div className="mb-16 text-center">
-            <span className="font-mono text-xs text-secondary block mb-2 uppercase tracking-widest font-black">TRUSTED ACROSS NIGERIA</span>
-            <h2 className="text-4xl md:text-5xl text-primary uppercase font-black tracking-tighter leading-none">What Our Customers Say</h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto">
-            {[
-              { quote: 'The stockfish is always clean, well-dried, and consistent. My ofe onugbu has never tasted better.', name: 'Ada O.', role: 'Home Customer · Enugu' },
-              { quote: 'Fendol delivers on time and the catfish is always fresh-smoked. My restaurant customers can taste the difference.', name: 'Mama Kunle', role: 'Restaurant Owner · Lagos' },
-              { quote: 'Reliable bulk supply at fair prices. They ship to Abuja properly sealed and on schedule. Will keep ordering.', name: 'Blessing A.', role: 'Distributor · Abuja' },
-            ].map((t) => (
-              <div key={t.name} className="p-8 bg-surface border border-primary/5 rounded-2xl flex flex-col">
-                <p className="text-on-surface-variant font-display text-lg leading-relaxed mb-6 flex-1">"{t.quote}"</p>
-                <div className="pt-6 border-t border-primary/5">
-                  <p className="font-black text-primary uppercase tracking-tight text-sm">{t.name}</p>
-                  <p className="font-mono text-[10px] text-secondary uppercase tracking-widest mt-1">{t.role}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 9.5 FEATURE IMAGE */}
-      <section className="w-full">
-        <div className="aspect-[16/6] bg-surface-container overflow-hidden">
-          <img
-            src="/assets/Smoked%20fish%20in%20aesthetic%20detailing%201.png"
-            alt="Smoked fish aesthetic detailing"
-            className="w-full h-full object-cover"
-            loading="lazy"
-          />
-        </div>
-      </section>
-
-      {/* 9. DISTRIBUTOR CTA */}
-      <section className="bg-primary text-on-primary py-24 overflow-hidden relative">
-        <div className="px-6 md:px-16 max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          <div>
-            <span className="font-mono text-xs text-secondary mb-4 block uppercase tracking-widest font-black">PARTNERSHIP PROGRAM</span>
-            <h2 className="text-5xl md:text-6xl mb-6 leading-[0.9] font-black uppercase tracking-tighter">Start Earning <br/>With FENDOL.</h2>
-            <p className="text-lg text-on-primary/70 mb-8 max-w-lg leading-relaxed font-medium">
-              Join our network of distributors, market agents, and resellers. Bulk buying, exclusive territories, marketing support — all backed by Nigeria's most trusted fish brand.
+          <div className="lg:col-span-6 space-y-6">
+            <h2 className="type-heading text-white">
+              Producers first, suppliers second
+            </h2>
+            <p className="type-body text-white/80 max-w-[58ch]">
+              Most Nigerian households and food businesses still rely on open
+              market stalls where smoke quality, moisture levels, and hygiene
+              change from week to week.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4">
-              <Link href="/distributors" className="inline-flex justify-center items-center bg-secondary text-on-secondary px-10 py-4 font-sans text-xs tracking-widest hover:bg-white hover:text-primary transition-all uppercase font-black shadow-2xl rounded-sm">
-                Become a Distributor
-              </Link>
-              <Link href="/distributors#apply" className="inline-flex justify-center items-center border border-on-primary/30 text-on-primary px-10 py-4 font-sans text-xs tracking-widest hover:bg-on-primary/10 transition-all uppercase font-black rounded-sm">
-                Apply Now
+            <p className="type-body text-white/80 max-w-[58ch]">
+              Fendol Fish removes the guesswork. We grow our own catfish, import
+              air-dried cod stockfish directly from Norway and Iceland, and ship
+              standardized packs straight to your kitchen door.
+            </p>
+            <div className="pt-4">
+              <Link
+                href="/about"
+                className="inline-flex items-center gap-3 px-7 py-3.5 rounded-full bg-white text-[#0B2220] type-body font-semibold hover:bg-white/90 transition-colors duration-200"
+              >
+                Read our story
+                <ArrowRight size={18} />
               </Link>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            {[
-              { label: 'Bulk Buying', desc: 'Wholesale tier pricing' },
-              { label: 'Reselling', desc: 'Built-in retail margin' },
-              { label: 'Distribution', desc: 'Exclusive territories' },
-              { label: 'Marketing', desc: 'Branded asset kits' },
-            ].map((b) => (
-              <div key={b.label} className="p-6 bg-on-primary/5 border border-on-primary/10 rounded-xl">
-                <h4 className="font-black uppercase tracking-tight text-secondary mb-1">{b.label}</h4>
-                <p className="text-sm text-on-primary/70 font-medium">{b.desc}</p>
+        </div>
+      </section>
+
+      {/* 5. NATIONWIDE DISPATCH SCHEDULE */}
+      <section className="w-full max-w-[1400px] mx-auto px-6 md:px-12 py-24 md:py-32">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 items-start">
+          <div className="lg:col-span-5 space-y-6">
+            <h2 className="type-heading text-primary">
+              Tracked delivery across every Nigerian state
+            </h2>
+            <p className="type-body text-on-surface-variant max-w-[54ch]">
+              Whether you are ordering a single family pack or twenty cartons
+              for a restaurant, every parcel is vacuum-sealed and dispatched
+              through our Aba logistics hub.
+            </p>
+            <div className="pt-2">
+              <Link
+                href="/track"
+                className="inline-flex items-center gap-2 type-body font-semibold text-primary hover:text-secondary transition-colors duration-200"
+              >
+                Track an existing order
+                <ArrowRight size={18} />
+              </Link>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7">
+            <div className="border-t border-outline-variant">
+              {DELIVERY_SCHEDULE.map((row) => (
+                <div
+                  key={row.region}
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-5 border-b border-outline-variant"
+                >
+                  <span className="type-body font-medium text-primary">
+                    {row.region}
+                  </span>
+                  <span className="type-body font-semibold text-secondary tabular-nums shrink-0">
+                    {row.window}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <p className="type-sm text-on-surface-variant mt-5">
+              Same-day dispatch applies to orders confirmed before 12:00 PM
+              Monday through Saturday.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. CUSTOMER VOICES */}
+      <section className="w-full bg-surface-container py-24 md:py-32">
+        <div className="max-w-[1400px] mx-auto px-6 md:px-12">
+          <h2 className="type-heading text-primary mb-14 max-w-xl">
+            Trusted by home cooks, chefs, and state distributors
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+            {TESTIMONIALS.map((item) => (
+              <figure
+                key={item.author}
+                className="flex flex-col justify-between pt-6 border-t border-outline-variant"
+              >
+                <blockquote className="type-body text-primary mb-8">
+                  &ldquo;{item.quote}&rdquo;
+                </blockquote>
+                <figcaption>
+                  <p className="type-body font-semibold text-primary">
+                    {item.author}
+                  </p>
+                  <p className="type-sm text-on-surface-variant">
+                    {item.context}
+                  </p>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 7. DISTRIBUTOR PARTNERSHIP BAND */}
+      <section className="w-full bg-[#143633] text-[#EEF3F2]">
+        <div className="max-w-[1400px] mx-auto px-6 md:px-12 py-24 md:py-32 grid grid-cols-1 lg:grid-cols-12 gap-14 items-start">
+          <div className="lg:col-span-5 space-y-6">
+            <h2 className="type-heading text-white">
+              Supply your city with Fendol Fish
+            </h2>
+            <p className="type-body text-white/80 max-w-[52ch]">
+              Partner with us as a market agent, bulk reseller, restaurant
+              supplier, or exclusive state distributor.
+            </p>
+            <div className="pt-3">
+              <Link
+                href="/distributors"
+                className="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-secondary text-on-secondary type-body font-semibold hover:opacity-92 transition-opacity duration-200"
+              >
+                Become a distributor
+                <ArrowRight size={18} />
+              </Link>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 border-t border-white/15">
+            {PARTNER_TERMS.map((term) => (
+              <div
+                key={term.title}
+                className="py-6 border-b border-white/15 grid grid-cols-1 sm:grid-cols-12 gap-3"
+              >
+                <h3 className="sm:col-span-5 font-display type-body font-semibold text-white">
+                  {term.title}
+                </h3>
+                <p className="sm:col-span-7 type-body text-white/75">
+                  {term.detail}
+                </p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 10. NEWSLETTER */}
-      <section className="py-24 px-6 md:px-16 max-w-[1440px] mx-auto text-center">
-        <div className="max-w-2xl mx-auto py-16">
-          <span className="font-mono text-xs text-primary mb-6 block uppercase tracking-widest">THE LOGBOOK</span>
-          <h2 className="text-3xl md:text-4xl text-primary mb-8 leading-tight">Recipe inspiration and the season's finest products, straight to your inbox.</h2>
-          <form onSubmit={(e) => e.preventDefault()} className="flex mt-12 max-w-md mx-auto border-b border-primary pb-2">
-            <input
-              className="bg-transparent border-none focus:ring-0 w-full font-mono text-xs uppercase placeholder:text-on-surface-variant/50 outline-none"
-              placeholder="YOUR EMAIL ADDRESS"
-              type="email"
-            />
-            <button className="font-mono text-xs text-primary hover:text-secondary transition-colors uppercase tracking-widest font-bold">JOIN</button>
-          </form>
+      {/* 8. DISPATCH LOG / NEWSLETTER */}
+      <section className="w-full max-w-[1400px] mx-auto px-6 md:px-12 py-24 md:py-28">
+        <div className="max-w-2xl mx-auto text-center">
+          <h2 className="type-heading text-primary mb-4">
+            Seasonal recipes and fresh batch alerts
+          </h2>
+          <p className="type-body text-on-surface-variant mb-10">
+            Receive Nigerian soup recipes and early notice when large stockfish
+            shipments arrive.
+          </p>
+          {subscribed ? (
+            <p className="type-body font-semibold text-secondary">
+              You are on the list. Watch your inbox for our next harvest note.
+            </p>
+          ) : (
+            <form
+              onSubmit={handleNewsletterSubmit}
+              className="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto"
+            >
+              <label htmlFor="newsletter-email" className="sr-only">
+                Email address
+              </label>
+              <input
+                id="newsletter-email"
+                type="email"
+                required
+                value={newsletterEmail}
+                onChange={(e) => setNewsletterEmail(e.target.value)}
+                placeholder="Enter your email address"
+                className="flex-1 px-5 py-3.5 rounded-full bg-surface border border-outline-variant text-primary placeholder:text-on-surface-variant/60 type-body outline-none focus:border-secondary transition-colors duration-200"
+              />
+              <button
+                type="submit"
+                className="px-7 py-3.5 rounded-full bg-primary text-on-primary type-body font-semibold hover:bg-secondary hover:text-on-secondary transition-colors duration-200 shrink-0"
+              >
+                Subscribe
+              </button>
+            </form>
+          )}
         </div>
       </section>
     </main>
