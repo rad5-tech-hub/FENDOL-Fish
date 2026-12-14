@@ -26,6 +26,7 @@ function SignupContent() {
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [otpError, setOtpError] = useState('');
   const otpRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const confirmPasswordRef = useRef<HTMLInputElement | null>(null);
   const [resendTimer, setResendTimer] = useState(0);
 
   const redirectPath = getSafeRedirectPath(searchParams.get('redirect'), '/market');
@@ -51,9 +52,24 @@ function SignupContent() {
     if (!form.address.trim()) errs.address = 'Address is required';
     if (!form.password) errs.password = 'Password is required';
     else if (form.password.length < 6) errs.password = 'Password must be at least 6 characters';
-    if (form.password !== form.confirmPassword) errs.confirmPassword = 'Passwords do not match';
+    const effectiveConfirm = form.confirmPassword || confirmPasswordRef.current?.value || '';
+    if (form.password !== effectiveConfirm) errs.confirmPassword = 'Passwords do not match';
     setErrors(errs);
     return Object.keys(errs).length === 0;
+  };
+
+  const stripLeadingDialCode = (raw: string, dialCode: string) => {
+    let digits = raw.replace(/\D/g, '');
+    const dialDigits = dialCode.replace(/\D/g, '');
+    if (dialDigits && digits.startsWith(dialDigits) && digits.length >= dialDigits.length + 7) {
+      digits = digits.slice(dialDigits.length);
+    }
+    return digits;
+  };
+
+  const formatPhoneForApi = (raw: string, dialCode: string) => {
+    const localDigits = stripLeadingDialCode(raw, dialCode).replace(/^0+/, '');
+    return `${dialCode}${localDigits}`;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -64,7 +80,7 @@ function SignupContent() {
     const result = await signup({
       fullName: form.fullName.trim(),
       email: form.email.trim().toLowerCase(),
-      phone: `${countryCode}${form.phone.trim().replace(/^0/, '')}`,
+      phone: formatPhoneForApi(form.phone, countryCode),
       password: form.password,
       address: form.address.trim(),
     });
@@ -130,7 +146,7 @@ function SignupContent() {
           firstName: form.fullName.trim().split(' ')[0] || '',
           lastName: form.fullName.trim().split(' ').slice(1).join(' ') || '',
           email: form.email.trim().toLowerCase(),
-          phone: `${countryCode}${form.phone.trim().replace(/^0/, '')}`,
+          phone: formatPhoneForApi(form.phone, countryCode),
           address: form.address.trim(),
         }));
       }
@@ -150,7 +166,7 @@ function SignupContent() {
     const result = await signup({
       fullName: form.fullName.trim(),
       email: form.email.trim().toLowerCase(),
-      phone: `${countryCode}${form.phone.trim().replace(/^0/, '')}`,
+      phone: formatPhoneForApi(form.phone, countryCode),
       password: form.password,
       address: form.address.trim(),
     });
@@ -164,6 +180,31 @@ function SignupContent() {
       setServerError(msg);
       notify(msg, 'error');
     }
+  };
+
+  const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const nextValue = e.target.value;
+    const isBulkFill =
+      nextValue.length >= 8 && nextValue.length - form.password.length >= 6;
+    const domConfirmMatches =
+      Boolean(nextValue) && confirmPasswordRef.current?.value === nextValue;
+    const shouldSyncConfirm =
+      domConfirmMatches ||
+      (isBulkFill && (!form.confirmPassword || form.confirmPassword === form.password));
+
+    setForm(prev => ({
+      ...prev,
+      password: nextValue,
+      ...(shouldSyncConfirm ? { confirmPassword: nextValue } : {}),
+    }));
+
+    setErrors(prev => {
+      if (!prev.password && !(shouldSyncConfirm && prev.confirmPassword)) return prev;
+      const next = { ...prev };
+      delete next.password;
+      if (shouldSyncConfirm) delete next.confirmPassword;
+      return next;
+    });
   };
 
   const updateField = (field: string, value: string) => {
@@ -343,9 +384,9 @@ function SignupContent() {
                       type="tel"
                       name="tel"
                       id="phone"
-                      autoComplete="tel"
+                      autoComplete="tel-national"
                       value={form.phone}
-                      onChange={e => updateField('phone', e.target.value.replace(/\D/g, ''))}
+                      onChange={e => updateField('phone', stripLeadingDialCode(e.target.value, countryCode))}
                       placeholder="800 000 0000"
                       className={`w-full bg-surface-container-low border ${errors.phone ? 'border-red-400' : 'border-primary/10'} py-3.5 pl-4 pr-4 text-sm outline-none focus:border-secondary transition-colors rounded-r-sm`}
                     />
@@ -381,7 +422,7 @@ function SignupContent() {
                       id="password"
                       autoComplete="new-password"
                       value={form.password}
-                      onChange={e => updateField('password', e.target.value)}
+                      onChange={handlePasswordChange}
                       placeholder="Min. 6 characters"
                       className={`w-full bg-surface-container-low border ${errors.password ? 'border-red-400' : 'border-primary/10'} py-3.5 pl-11 pr-11 text-sm outline-none focus:border-secondary transition-colors`}
                     />
@@ -397,6 +438,7 @@ function SignupContent() {
                   <div className="relative">
                     <Lock size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant/40" />
                     <input
+                      ref={confirmPasswordRef}
                       type={showPassword ? 'text' : 'password'}
                       name="confirmPassword"
                       id="confirmPassword"
