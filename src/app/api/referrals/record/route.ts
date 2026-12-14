@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 const REFERRAL_API_URL = (
   process.env.REFERRAL_API_BASE_URL ||
   process.env.NEXT_PUBLIC_REFERRAL_API_URL ||
-  'https://57l1rs8m-3000.eun1.devtunnels.ms'
+  'https://dev-referral.fendolgroup.com'
 ).replace(/\/+$/, '');
 
 const REFERRAL_SERVICE_KEY = (process.env.REFERRAL_SERVICE_KEY || '').trim();
