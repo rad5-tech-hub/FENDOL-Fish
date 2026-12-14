@@ -15,15 +15,15 @@ export default function usePublicProducts() {
         
         const mappedProducts = fetchedProducts.map(p => ({
           ...p,
-          id: p.id,
+          id: String(p.id),
           name: p.productName || 'Unnamed Product',
           description: (p as any).description || 'Premium quality fish',
-          price: p.basePrice || 0,
+          price: Number(p.basePrice) || 0,
           category: (p as any).categoryName || (p as any).category || 'Uncategorized',
-          tag: p.quantityAvailable > 0 ? 'IN STOCK' : 'OUT OF STOCK',
+          tag: Number(p.quantityAvailable) > 0 ? 'IN STOCK' : 'AVAILABLE',
           image: p.imageUrl || '/assets/landingimages/Smoked fish presentation in smoky setting.png',
           unit: p.unit || 'Item',
-          quantityAvailable: p.quantityAvailable || 0,
+          quantityAvailable: Number(p.quantityAvailable) || 0,
         })) as Product[];
         
         setProducts(mappedProducts);

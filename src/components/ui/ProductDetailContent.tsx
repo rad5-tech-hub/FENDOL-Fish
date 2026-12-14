@@ -24,8 +24,12 @@ export default function ProductDetail() {
   const { isAuthenticated } = useAuth();
   const product = products.find((p) => p.id === id);
 
-  const packDetails = packData.packs.find((p) => p.name === product?.name);
-  const comboDetails = packData.combos.find((c) => c.name === product?.name);
+  const packDetails = packData.packs.find(
+    (p) => p.name.toLowerCase() === (product?.name || "").toLowerCase()
+  );
+  const comboDetails = packData.combos.find(
+    (c) => c.name.toLowerCase() === (product?.name || "").toLowerCase()
+  );
 
   const sizeOptions = packDetails
     ? packDetails.items.filter((item) => item.quantity > 0)
@@ -48,21 +52,8 @@ export default function ProductDetail() {
 
   useEffect(() => {
     if (!product) return;
-    let basePrice = product.price;
-
-    if (packDetails) {
-      basePrice = packDetails.price;
-    } else if (comboDetails) {
-      const selectedComboPack = comboDetails.packs.find(
-        (p) => p.name === selectedVariant
-      );
-      if (selectedComboPack) {
-        basePrice = selectedComboPack.price;
-      }
-    }
-
-    setCurrentPrice(basePrice * quantity);
-  }, [product, packDetails, comboDetails, selectedVariant, quantity]);
+    setCurrentPrice(product.price * quantity);
+  }, [product, quantity]);
 
   useEffect(() => {
     if (!loading && !error && !product) {
@@ -72,15 +63,7 @@ export default function ProductDetail() {
 
   const getFinalProductForCart = () => {
     if (!product) return null;
-    let finalPrice = product.price;
-    if (packDetails) finalPrice = packDetails.price;
-    if (comboDetails) {
-      const selectedComboPack = comboDetails.packs.find(
-        (p) => p.name === selectedVariant
-      );
-      if (selectedComboPack) finalPrice = selectedComboPack.price;
-    }
-    return { ...product, price: finalPrice };
+    return { ...product, price: product.price };
   };
 
   const handleAddToCart = () => {

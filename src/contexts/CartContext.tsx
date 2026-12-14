@@ -19,7 +19,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     if (typeof window === 'undefined') return [];
     try {
       const saved = localStorage.getItem('fendol_cart');
-      return saved ? JSON.parse(saved) : [];
+      if (!saved) return [];
+      const parsed = JSON.parse(saved) as CartItem[];
+      if (!Array.isArray(parsed)) return [];
+      // Drop legacy mock pack-N / combo-N items so only real backend productIds remain
+      return parsed.filter(
+        item => item?.id && !/^(pack|combo)-\d+$/i.test(String(item.id))
+      );
     } catch {
       return [];
     }

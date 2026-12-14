@@ -1,12 +1,13 @@
-import type { ApiProduct } from '../types';
-import packData from '../data/packs.json';
+import api from '../lib/api';
+import type { ApiProduct, ApiResponse } from '../types';
 
-interface MockApiProduct extends ApiProduct {
+export interface PublicApiProduct extends ApiProduct {
   description?: string;
   categoryName?: string;
+  showOnwebsite?: boolean;
 }
 
-const PACK_IMAGES = [
+const PRODUCT_IMAGES = [
   '/assets/Smoked%20fish%20in%20aesthetic%20detailing%201.png',
   '/assets/landingimages/Smoked%20fish%20presentation%20in%20smoky%20setting.png',
   '/assets/landingimages/Smoked%20fish%20presentation%20in%20smoky%20setting%201.png',
@@ -16,43 +17,27 @@ const PACK_IMAGES = [
   '/assets/process/Smoked%20fish%20presentation%20in%20smoky%20setting%20(1).png',
 ];
 
-const COMBO_IMAGES = [
-  '/assets/landingimages/Smoked%20fish%20presentation%20in%20smoky%20setting%201.png',
-  '/assets/process/butcher%20preparing%20fresh%20catfish%20segments.png',
-  '/assets/process/Parcel%20handoff%20with%20Fendol%20Fish%20box%203.png',
-  '/assets/process/Smiling%20man%20with%20Fendol%20Fish%20packaging.png',
-];
+export async function fetchPublicProducts(): Promise<PublicApiProduct[]> {
+  const { data } = await api.get<ApiResponse<PublicApiProduct[]>>('/products/public');
 
-export async function fetchPublicProducts(): Promise<MockApiProduct[]> {
-  const mappedPacks: MockApiProduct[] = packData.packs.map((p, idx) => {
-    const itemStr = p.items
-      .filter((i) => i.quantity > 0)
-      .map((i) => `${i.quantity} x ${i.size}`)
-      .join(', ');
-    return {
-      id: `pack-${idx}`,
-      productName: p.name,
-      basePrice: p.price,
-      unit: 'Pack',
-      imageUrl: PACK_IMAGES[idx % PACK_IMAGES.length],
-      quantityAvailable: 100,
-      description: `Kiln-smoked Nigerian catfish sorted by size. Options include ${itemStr}.`,
-      categoryName: 'Packs',
-    };
-  });
+  if (!data.success) {
+    throw new Error(data.response_message || 'Failed to load products.');
+  }
 
-  const mappedCombos: MockApiProduct[] = packData.combos.map((c, idx) => {
-    return {
-      id: `combo-${idx}`,
-      productName: c.name,
-      basePrice: c.packs[0]?.price || 0,
-      unit: 'Combo',
-      imageUrl: COMBO_IMAGES[idx % COMBO_IMAGES.length],
-      quantityAvailable: 100,
-      description: c.description,
-      categoryName: 'Combos',
-    };
-  });
-
-  return [...mappedPacks, ...mappedCombos];
+  const rows = data.data ?? [];
+  return rows.map((p, idx) => ({
+    ...p,
+    id: String(p.id),
+    productName: p.productName || 'Unnamed Product',
+    basePrice: Number(p.basePrice) || 0,
+    quantityAvailable: Number(p.quantityAvailable) || 0,
+    unit: p.unit || 'Item',
+    imageUrl: p.imageUrl || PRODUCT_IMAGES[idx % PRODUCT_IMAGES.length],
+    description:
+      p.description ||
+      `Premium hygienically processed ${p.productName || 'Fendol fish'} from Aba, delivered nationwide.`,
+    categoryName:
+      p.categoryName ||
+      (/pack/i.test(p.productName || '') ? 'Packs' : 'Fresh & Smoked Fish'),
+  }));
 }
