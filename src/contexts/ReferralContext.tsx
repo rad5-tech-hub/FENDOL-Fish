@@ -11,6 +11,7 @@ import React, {
 } from "react";
 import { validateReferralCode } from "@/src/api/referral";
 import { useToast } from "@/src/contexts/ToastContext";
+import { extractReferralCode } from "@/src/lib/urls";
 
 const STORAGE_KEY = "fendol_referral_attribution";
 const COOKIE_NAME = "fendol_ref";
@@ -75,26 +76,36 @@ export function ReferralProvider({ children }: { children: React.ReactNode }) {
   const [isValidating, setIsValidating] = useState(false);
   const [validationMessage, setValidationMessage] = useState<string | null>(null);
   const initializedRef = useRef(false);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const requestSeqRef = useRef(0);
 
   const applyReferralCode = useCallback(
     async (rawCode: string, options?: { silent?: boolean }): Promise<boolean> => {
-      const code = rawCode.trim().toUpperCase();
+      const code = extractReferralCode(rawCode);
+      abortControllerRef.current?.abort();
+      const seq = ++requestSeqRef.current;
+
       if (!code) {
         setReferralCode("");
         setAgentName(null);
         setIsValid(false);
+        setIsValidating(false);
         setValidationMessage(null);
         saveStoredAttribution(null);
         return false;
       }
 
+      const controller = new AbortController();
+      abortControllerRef.current = controller;
       setIsValidating(true);
       setValidationMessage(null);
 
       try {
-        const res = await validateReferralCode(code);
+        const res = await validateReferralCode(code, controller.signal);
+        if (seq !== requestSeqRef.current) return false;
+
         if (res.valid) {
-          const canonicalCode = (res.referralCode || code).trim();
+          const canonicalCode = (res.referralCode || code).trim().toUpperCase();
           const name = res.agentName || null;
           setReferralCode(canonicalCode);
           setAgentName(name);
@@ -129,17 +140,27 @@ export function ReferralProvider({ children }: { children: React.ReactNode }) {
           }
           return false;
         }
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") {
+          return false;
+        }
+        return false;
       } finally {
-        setIsValidating(false);
+        if (seq === requestSeqRef.current) {
+          setIsValidating(false);
+        }
       }
     },
     [notify]
   );
 
   const clearReferralCode = useCallback(() => {
+    abortControllerRef.current?.abort();
+    requestSeqRef.current += 1;
     setReferralCode("");
     setAgentName(null);
     setIsValid(false);
+    setIsValidating(false);
     setValidationMessage(null);
     saveStoredAttribution(null);
   }, []);

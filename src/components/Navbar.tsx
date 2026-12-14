@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useTheme } from "./ThemeContext";
 import { useAuth } from "../contexts/AuthContext";
+import { buildAuthUrl } from "../lib/urls";
 import { useCart } from "../contexts/CartContext";
 import { useToast } from "../contexts/ToastContext";
 import Link from "next/link";
@@ -173,7 +174,7 @@ export default function Navbar() {
             </button>
 
             <Link
-              href="/checkout"
+              href={mounted && isAuthenticated ? "/checkout" : buildAuthUrl("/login", { redirect: "/checkout" })}
               aria-label="Shopping cart"
               className={`relative p-2 rounded-full transition-colors duration-200 ${
                 isTransparentOverDark

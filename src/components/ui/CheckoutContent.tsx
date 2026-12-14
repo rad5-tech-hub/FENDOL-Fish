@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import { ShieldCheck, Landmark, ArrowLeft, Info, ShoppingBag, Minus, Plus, Trash2, Tag, CheckCircle2, X } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { ShieldCheck, ArrowLeft, Info, ShoppingBag, Minus, Plus, Trash2, Tag, CheckCircle2, X, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -9,6 +9,7 @@ import { useCart } from '@/src/contexts/CartContext';
 import { useToast } from '@/src/contexts/ToastContext';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { useReferral } from '@/src/contexts/ReferralContext';
+import { buildAuthUrl, extractReferralCode } from '@/src/lib/urls';
 
 import { initializePayment } from '@/src/api/payment';
 import { recordOnlineReferral } from '@/src/api/referral';
@@ -27,6 +28,11 @@ export default function Checkout() {
     clearReferralCode,
   } = useReferral();
   const [referralInput, setReferralInput] = useState('');
+  const [showPaystack, setShowPaystack] = useState(false);
+  const [payState, setPayState] = useState<'idle' | 'processing' | 'success'>('idle');
+  const [processingText, setProcessingText] = useState('Verifying Card Details...');
+  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastValidatedRef = useRef<string>('');
   const router = useRouter();
   const [formData, setFormData] = useState({
     firstName: '',
@@ -45,7 +51,7 @@ export default function Checkout() {
         prefill = JSON.parse(stored);
         localStorage.removeItem('checkout_prefill');
       }
-    } catch (e) {}
+    } catch {}
 
     if (prefill) {
       setFormData(prev => ({
@@ -70,35 +76,125 @@ export default function Checkout() {
 
   useEffect(() => {
     if (!isAuthenticated) {
-      router.push('/signup?redirect=/checkout');
+      router.replace(buildAuthUrl('/login', { redirect: '/checkout', ref: referralCode || undefined }));
     }
-  }, [isAuthenticated, router]);
+  }, [isAuthenticated, router, referralCode]);
 
   useEffect(() => {
     if (referralCode) {
       setReferralInput(referralCode);
+      lastValidatedRef.current = referralCode;
     }
   }, [referralCode]);
+
+  // Debounced auto-validation when user types a referral code
+  useEffect(() => {
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
+    }
+
+    const cleaned = extractReferralCode(referralInput);
+    if (!cleaned) {
+      if (lastValidatedRef.current || referralCode) {
+        lastValidatedRef.current = '';
+        clearReferralCode();
+      }
+      return;
+    }
+
+    // Already validated this exact code (e.g. from paste or stored attribution)
+    if (cleaned === lastValidatedRef.current) {
+      return;
+    }
+
+    // Wait for at least 4 characters before auto-checking
+    if (cleaned.length < 4) {
+      return;
+    }
+
+    debounceTimerRef.current = setTimeout(() => {
+      lastValidatedRef.current = cleaned;
+      void applyReferralCode(cleaned, { silent: true });
+    }, 450);
+
+    return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = null;
+      }
+    };
+  }, [referralInput, referralCode, applyReferralCode, clearReferralCode]);
+
+  const handleReferralPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    const pasted = e.clipboardData.getData('text');
+    const cleaned = extractReferralCode(pasted);
+    if (!cleaned) return;
+
+    e.preventDefault();
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
+    }
+    setReferralInput(cleaned);
+    lastValidatedRef.current = cleaned;
+    void applyReferralCode(cleaned, { silent: true });
+  };
+
+  const handleManualApplyReferral = () => {
+    const cleaned = extractReferralCode(referralInput);
+    if (!cleaned) return;
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
+    }
+    setReferralInput(cleaned);
+    lastValidatedRef.current = cleaned;
+    void applyReferralCode(cleaned, { silent: false });
+  };
 
   if (!isAuthenticated) {
     return null;
   }
-
-  const [showPaystack, setShowPaystack] = useState(false);
-  const [payState, setPayState] = useState<'idle' | 'processing' | 'success'>('idle');
-  const [processingText, setProcessingText] = useState('Verifying Card Details...');
 
   const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const total = subtotal;
 
   const handleConfirmOrder = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const activeRefCode = extractReferralCode(referralInput || referralCode);
+
+    // Check authentication before proceeding to payment
+    if (!isAuthenticated || !customer) {
+      try {
+        localStorage.setItem('checkout_prefill', JSON.stringify(formData));
+      } catch {}
+      notify('Please sign in to complete your order.', 'info');
+      router.push(
+        buildAuthUrl('/login', {
+          redirect: '/checkout',
+          ref: activeRefCode || undefined,
+        })
+      );
+      return;
+    }
+
+    // Ensure any newly entered referral code is validated before proceeding
+    if (activeRefCode && activeRefCode !== lastValidatedRef.current) {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = null;
+      }
+      lastValidatedRef.current = activeRefCode;
+      await applyReferralCode(activeRefCode, { silent: true });
+    }
+
     setShowPaystack(true);
     setPayState('processing');
     setProcessingText('Initializing Secure Checkout...');
 
     try {
-      const activeRefCode = (referralInput.trim() || referralCode.trim()).toUpperCase();
       const payload = {
         customerEmail: formData.email,
         customerPhone: formData.phone,
@@ -312,12 +408,19 @@ export default function Checkout() {
                         className="w-full bg-surface-container/50 border-2 border-outline/10 pl-11 pr-10 py-4 font-mono text-sm uppercase focus:border-secondary outline-none transition-all rounded-sm font-semibold"
                         value={referralInput}
                         onChange={(e) => setReferralInput(e.target.value.toUpperCase())}
-                        placeholder="e.g. FEND-HFF-9212"
+                        onPaste={handleReferralPaste}
+                        placeholder="e.g. FEND-CTO-2695"
                       />
-                      {referralInput && (
+                      {isValidatingReferral ? (
+                        <Loader2
+                          size={16}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary animate-spin"
+                        />
+                      ) : referralInput ? (
                         <button
                           type="button"
                           onClick={() => {
+                            lastValidatedRef.current = '';
                             setReferralInput('');
                             clearReferralCode();
                           }}
@@ -326,15 +429,15 @@ export default function Checkout() {
                         >
                           <X size={16} />
                         </button>
-                      )}
+                      ) : null}
                     </div>
                     <button
                       type="button"
                       disabled={isValidatingReferral || !referralInput.trim()}
-                      onClick={() => void applyReferralCode(referralInput)}
+                      onClick={handleManualApplyReferral}
                       className="px-6 py-4 bg-surface-container border-2 border-primary/15 text-primary text-xs font-black uppercase tracking-widest rounded-sm hover:border-secondary hover:text-secondary transition-colors disabled:opacity-40 cursor-pointer"
                     >
-                      {isValidatingReferral ? 'Checking…' : 'Apply Code'}
+                      {isValidatingReferral ? 'Checking…' : isReferralValid && extractReferralCode(referralInput) === referralCode ? 'Verified' : 'Apply Code'}
                     </button>
                   </div>
                   {referralMessage && (

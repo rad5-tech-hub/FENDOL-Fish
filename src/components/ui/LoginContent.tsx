@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Mail, Lock, Eye, EyeOff, AlertCircle } from "lucide-react";
 import { useAuth } from "@/src/contexts/AuthContext";
 import { useToast } from "@/src/contexts/ToastContext";
+import { buildAuthUrl, getSafeRedirectPath } from "@/src/lib/urls";
 
 export default function Login() {
   const { login, isAuthenticated, isLoading } = useAuth();
@@ -16,7 +17,8 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const searchParams = useSearchParams();
-  const redirectPath = searchParams.get("redirect") || "/dashboard";
+  const redirectPath = getSafeRedirectPath(searchParams.get("redirect"), "/dashboard");
+  const refParam = searchParams.get("ref");
 
   useEffect(() => {
     if (isAuthenticated) navigate.replace(redirectPath);
@@ -135,11 +137,10 @@ export default function Login() {
           <p className="mt-6 text-center type-sm text-on-surface-variant">
             New to Fendol Fish?{" "}
             <Link
-              href={`/signup${
-                searchParams.get("redirect")
-                  ? `?redirect=${searchParams.get("redirect")}`
-                  : ""
-              }`}
+              href={buildAuthUrl("/signup", {
+                redirect: searchParams.get("redirect"),
+                ref: refParam,
+              })}
               className="text-secondary font-semibold hover:underline underline-offset-4"
             >
               Create an account

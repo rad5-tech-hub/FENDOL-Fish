@@ -8,6 +8,7 @@ import { motion } from 'motion/react';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { useToast } from '@/src/contexts/ToastContext';
 import { countries } from '@/src/lib/countries';
+import { buildAuthUrl, getSafeRedirectPath } from '@/src/lib/urls';
 
 function SignupContent() {
   const { signup, verifyOtp, isAuthenticated, isLoading, isOtpSent, otpEmail, resetOtpState } = useAuth();
@@ -27,9 +28,11 @@ function SignupContent() {
   const otpRefs = useRef<(HTMLInputElement | null)[]>([]);
   const [resendTimer, setResendTimer] = useState(0);
 
+  const redirectPath = getSafeRedirectPath(searchParams.get('redirect'), '/market');
+
   useEffect(() => {
-    if (isAuthenticated) navigate.replace('/market');
-  }, [isAuthenticated, navigate]);
+    if (isAuthenticated) navigate.replace(redirectPath);
+  }, [isAuthenticated, navigate, redirectPath]);
 
   useEffect(() => {
     if (resendTimer > 0) {
@@ -122,7 +125,6 @@ function SignupContent() {
     const result = await verifyOtp(otpEmail!, code);
     if (result.success) {
       notify('Account verified successfully', 'success');
-      const redirectPath = searchParams.get('redirect');
       if (redirectPath === '/checkout') {
         localStorage.setItem('checkout_prefill', JSON.stringify({
           firstName: form.fullName.trim().split(' ')[0] || '',
@@ -132,7 +134,7 @@ function SignupContent() {
           address: form.address.trim(),
         }));
       }
-      navigate.replace(redirectPath || '/market');
+      navigate.replace(redirectPath);
     } else {
       const msg = result.error || 'Verification failed.';
       setOtpError(msg);
@@ -436,7 +438,7 @@ function SignupContent() {
               <div className="mt-8 text-center">
                 <p className="text-xs text-on-surface-variant">
                   Already have an account?{' '}
-                  <Link href={`/login${searchParams.get('redirect') ? `?redirect=${searchParams.get('redirect')}` : ''}`} className="text-secondary font-bold hover:underline">Sign In</Link>
+                  <Link href={buildAuthUrl('/login', { redirect: searchParams.get('redirect'), ref: referralCode || searchParams.get('ref') })} className="text-secondary font-bold hover:underline">Sign In</Link>
                 </p>
               </div>
             </div>

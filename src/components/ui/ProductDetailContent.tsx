@@ -7,6 +7,8 @@ import { ArrowLeft, ShoppingBag, Check, Truck } from "lucide-react";
 import usePublicProducts from "@/src/hooks/usePublicProducts";
 import { useCart } from "@/src/contexts/CartContext";
 import { useToast } from "@/src/contexts/ToastContext";
+import { useAuth } from "@/src/contexts/AuthContext";
+import { buildAuthUrl } from "@/src/lib/urls";
 import packData from "@/src/data/packs.json";
 
 function formatTitleCase(name: string) {
@@ -19,6 +21,7 @@ export default function ProductDetail() {
   const { products, loading, error } = usePublicProducts();
   const { addToCart } = useCart();
   const { notify } = useToast();
+  const { isAuthenticated } = useAuth();
   const product = products.find((p) => p.id === id);
 
   const packDetails = packData.packs.find((p) => p.name === product?.name);
@@ -98,6 +101,11 @@ export default function ProductDetail() {
     if (!cartProduct) return;
 
     addToCart(cartProduct, selectedVariant, quantity);
+    if (!isAuthenticated) {
+      notify("Please sign in to proceed to checkout.", "info");
+      navigate.push(buildAuthUrl("/login", { redirect: "/checkout" }));
+      return;
+    }
     navigate.push("/checkout");
   };
 

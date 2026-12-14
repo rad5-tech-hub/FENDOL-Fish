@@ -20,17 +20,24 @@ export interface RecordOnlineReferralPayload {
   };
 }
 
-export async function validateReferralCode(code: string): Promise<ValidateReferralResult> {
+export async function validateReferralCode(
+  code: string,
+  signal?: AbortSignal
+): Promise<ValidateReferralResult> {
   const trimmed = code.trim();
   if (!trimmed) return { valid: false };
   try {
     const res = await fetch(`/api/referrals/validate/${encodeURIComponent(trimmed)}`, {
       method: 'GET',
       cache: 'no-store',
+      signal,
     });
     if (!res.ok) return { valid: false };
     return (await res.json()) as ValidateReferralResult;
-  } catch {
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw err;
+    }
     return { valid: false };
   }
 }
