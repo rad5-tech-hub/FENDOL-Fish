@@ -1,41 +1,48 @@
 "use client";
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 
-let isPopState = false;
-
-if (typeof window !== 'undefined') {
-  // Listen for the popstate event (back/forward navigation)
-  window.addEventListener('popstate', () => {
-    isPopState = true;
-  });
-  
-  if ('scrollRestoration' in window.history) {
-    window.history.scrollRestoration = 'auto';
-  }
+function scrollToTopInstant() {
+  if (typeof window === 'undefined') return;
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
 }
 
 export default function ScrollRestoration() {
   const pathname = usePathname();
+  const isPopStateRef = useRef(false);
 
   useEffect(() => {
-    if (isPopState) {
-      // If it was back/forward navigation, reset flag and let the browser restore scroll position
-      isPopState = false;
-    } else {
-      // For any new page entries, scroll immediately to top
-      window.scrollTo(0, 0);
-      
-      // Delay scrolling slightly to allow new DOM elements to render (e.g. Suspense boundaries)
-      setTimeout(() => {
-        window.scrollTo(0, 0);
-      }, 50);
-      
-      setTimeout(() => {
-        window.scrollTo(0, 0);
-      }, 150);
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
     }
+
+    const handlePopState = () => {
+      isPopStateRef.current = true;
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (isPopStateRef.current) {
+      isPopStateRef.current = false;
+      return;
+    }
+
+    scrollToTopInstant();
+    const rafId = window.requestAnimationFrame(() => {
+      scrollToTopInstant();
+    });
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+    };
   }, [pathname]);
 
   return null;

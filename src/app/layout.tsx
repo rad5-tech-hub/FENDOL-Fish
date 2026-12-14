@@ -72,7 +72,7 @@ export default function RootLayout({
                 <CartProvider>
                   <ScrollRestoration />
                   <Navbar />
-                  {children}
+                  <div className="min-h-screen">{children}</div>
                   <Footer />
                   <WhatsAppButton />
                 </CartProvider>
